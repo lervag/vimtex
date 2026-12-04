@@ -23,7 +23,7 @@ ARG VIM_VERSION=9.2
 # Install test dependencies. moreutils/texlive/latexmk/perl packages mirror the
 # ones installed in CI; the rest are needed to fetch and build the editors via
 # mise (vim is compiled from source, hence gcc/make/libncurses-dev).
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
       moreutils gcc make wget tree \
       ca-certificates curl git xz-utils unzip libncurses-dev \
       texlive texlive-latex-extra texlive-extra-utils \

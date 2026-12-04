@@ -21,14 +21,22 @@ env:
 
 jobs:
   run-tests:
-    name: Test on ubuntu-latest
+    name: Test with ${{ matrix.editor }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - editor: neovim
+            myvim: nvim --clean --headless
+          - editor: vim
+            myvim: vim -T dumb --not-a-term -n
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     steps:
       - name: Install packages
         run: |
-          sudo apt update
-          sudo apt install \
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
             moreutils \
             texlive texlive-latex-extra texlive-extra-utils \
             texlive-bibtex-extra libtext-bibtex-perl \
@@ -50,16 +58,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Test with neovim
-        working-directory: ./test
-        run: |
-          mise use neovim
-          make -j1
-
-      - name: Test with vim
+      - name: Run tests
         env:
-          MYVIM: vim -T dumb --not-a-term -n
+          MYVIM: ${{ matrix.myvim }}
         working-directory: ./test
         run: |
-          mise use vim
+          mise use ${{ matrix.editor }}
           make -j1
