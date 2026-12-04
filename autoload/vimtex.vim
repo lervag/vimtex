@@ -391,15 +391,15 @@ function! s:buffer_deleted(reason) abort " {{{1
   " cleanup. By caching the buffer id, we should avoid this issue.
   "
   let s:buffer_cache = get(s:, 'buffer_cache', {})
-  let l:file = expand('<afile>')
+  let l:bufnr = str2nr(expand('<abuf>'))
 
-  if !has_key(s:buffer_cache, l:file)
-    let s:buffer_cache[l:file] = getbufvar(l:file, 'vimtex_id', -1)
+  if !has_key(s:buffer_cache, l:bufnr)
+    let s:buffer_cache[l:bufnr] = getbufvar(l:bufnr, 'vimtex_id', -1)
   endif
 
   if a:reason ==# 'wipe'
-    call vimtex#state#cleanup(s:buffer_cache[l:file])
-    call remove(s:buffer_cache, l:file)
+    call vimtex#state#cleanup(s:buffer_cache[l:bufnr])
+    call remove(s:buffer_cache, l:bufnr)
   endif
 endfunction
 
