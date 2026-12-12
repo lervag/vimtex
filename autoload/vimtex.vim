@@ -26,6 +26,63 @@ function! vimtex#init() abort " {{{1
 endfunction
 
 " }}}1
+function! vimtex#undo_ftplugin(filetype) abort " {{{1
+  " Undo the buffer local part of vimtex#init(), see :help undo_ftplugin.
+  "
+  " Note: This also runs when the filetype is set to the same value, e.g. on
+  "       :edit. Nothing is undone then, and the ftplugin does not initialize
+  "       VimTeX again.
+  if &filetype ==# a:filetype | return | endif
+
+  setlocal comments< commentstring< suffixesadd< iskeyword< includeexpr<
+  " 'include' and 'define' are global-local: :set removes the local value,
+  " where :setlocal would copy the global value into it, which in Vim is not
+  " empty
+  set include< define<
+  if &l:formatexpr =~# '^vimtex#'
+    setlocal formatexpr<
+  endif
+  if &l:omnifunc =~# '^vimtex#'
+    setlocal omnifunc<
+  endif
+  if &l:foldexpr =~# '^vimtex#'
+    setlocal foldmethod< foldexpr< foldtext<
+  endif
+
+  " Remove the buffer local mappings that were created by VimTeX scripts
+  let l:sids = map(getscriptinfo({'name': '[/\\]autoload[/\\]vimtex[/\\.]'}),
+        \ {_, x -> x.sid})
+  for l:map in maplist()
+    if l:map.buffer && index(l:sids, l:map.sid) >= 0
+      execute l:map.mode . 'unmap <buffer>'
+            \ substitute(l:map.lhs, '|', '<bar>', 'g')
+    endif
+  endfor
+
+  for l:cmd in getcompletion('Vimtex', 'command')
+    silent! execute 'delcommand -buffer' l:cmd
+  endfor
+
+  if exists('#vimtex_matchparen' . bufnr(''))
+    call vimtex#matchparen#disable()
+  endif
+  call vimtex#preview#disable()
+  for l:group in ['vimtex_buffers', 'vimtex_temporary',
+        \ 'vimtex_compiler_texpresso']
+    if exists('#' . l:group)
+      execute 'autocmd!' l:group '* <buffer>'
+    endif
+  endfor
+
+  unlet! b:vimtex_imaps b:vimtex_context b:vimtex_fold_bib_maxwidth
+  unlet! b:did_ftplugin_vimtex
+
+  " Detach the buffer from the state, but leave the state itself, e.g.
+  " a running compiler, alone, since it may be shared with other buffers
+  unlet! b:vimtex b:vimtex_id b:vimtex_local
+endfunction
+
+" }}}1
 
 function! s:init_state() abort " {{{1
   call vimtex#state#init()

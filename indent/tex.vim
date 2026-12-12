@@ -28,6 +28,9 @@ for s:delim in [
   let &l:indentkeys .= ',0=\' . s:delim
 endfor
 
+let b:undo_indent = 'setlocal autoindent< indentexpr< indentkeys<'
+      \ . ' | unlet! b:did_vimtex_indent'
+
 
 function! VimtexIndentExpr() abort " {{{1
   " This wrapper function is used because of rnoweb[0] that "misuses" the
