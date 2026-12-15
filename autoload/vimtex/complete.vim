@@ -835,7 +835,7 @@ function! s:gather_candidates_from_newcommands(lines, label) abort " {{{1
 
   let l:re = '\v\\%(%(provide|renew|new)command'
         \ . '|%(New|Declare|Provide|Renew)%(Expandable)?DocumentCommand'
-        \ . '|DeclarePairedDelimiter)'
+        \ . '|DeclarePairedDelimiter%(XPP|X)?)'
   let l:re_match = l:re . '\*?%(\{\\?\zs[^}]*|\\\zs\w+)'
 
   return map(filter(a:lines, 'v:val =~# l:re'), {_, x -> {

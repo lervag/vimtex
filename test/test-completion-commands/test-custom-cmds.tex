@@ -30,6 +30,8 @@ first #1 second #2
 \newcommand{\testnewcommand}{Hello world}
 
 \DeclarePairedDelimiter\testpaireddelim{\lvert}{\rvert}
+\DeclarePairedDelimiterX{\testpaireddelimx}[2]{\langle}{\rangle}{#1,#2}
+\DeclarePairedDelimiterXPP{\testpaireddelimxpp}[1]{}{\lVert}{\rVert}{_2}{#1}
 
 \begin{document}
 
