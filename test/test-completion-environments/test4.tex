@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage{amsthm}
+\usepackage{thmtools}
+
+\newtheorem{testthmA}{Theorem}
+\newtheorem*{testthmB}[testthmA]{Lemma}
+\declaretheorem[name=Corollary]{testthmC}
+\declaretheorem{testthmD}[name=Definition]
+\declaretheorem[
+  name=Proposition,
+  style=plain,
+]{testthmE}
+\declaretheorem[name=Remark]{testthmF, testthmG}
+\declaretheoremstyle[spaceabove=6pt]{teststyle}
+
+\begin{document}
+
+\end{document}

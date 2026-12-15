@@ -853,11 +853,36 @@ function! s:gather_candidates_from_newenvironments(lines, label) abort " {{{1
   "   a:label   Label to use in the menu
 
   let l:re = '\v\\((renew|new)environment'
-        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment)'
-  let l:re_match = l:re . '\*?\{\\?\zs[^}]*'
+        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
+        \ . '|(renew|new)theorem|declaretheorem)>'
+  let l:re_env = '\v\\((renew|new)environment'
+        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
+        \ . '|(renew|new)theorem)\*?\s*\{\\?\zs[^}]*'
 
-  return map(filter(a:lines, 'v:val =~# l:re'), {_, x -> {
-        \ 'word': matchstr(x, l:re_match),
+  " thmtools: \declaretheorem[opts]{name1,name2} or \declaretheorem{name}[opts]
+  let l:re_thm = '\v\\declaretheorem\s*%(\[[^]]*\])?\s*\{\zs[^}]*\ze\}'
+
+  let l:names = []
+  let l:n = len(a:lines)
+  for l:i in range(l:n)
+    let l:line = a:lines[l:i]
+    if l:line !~# l:re | continue | endif
+
+    if l:line =~# '\\declaretheorem\>'
+      " The optional argument may span several lines
+      let l:j = l:i
+      while l:line !~# l:re_thm && l:j < min([l:i + 20, l:n - 1])
+        let l:j += 1
+        let l:line .= ' ' . a:lines[l:j]
+      endwhile
+      let l:names += split(matchstr(l:line, l:re_thm), '\s*,\s*')
+    else
+      let l:names += [matchstr(l:line, l:re_env)]
+    endif
+  endfor
+
+  return map(filter(l:names, '!empty(v:val)'), {_, x -> {
+        \ 'word': trim(x),
         \ 'mode': '.',
         \ 'kind': '[' . a:label . ']',
         \}})
