@@ -4684,7 +4684,8 @@ defined within the preamble using `\newcommand`, `\let` and `\def`.
 Environment completion is also available after `\begin{` or `\end{`.  As with
 commands, the suggested environment names come from the loaded packages and
 from definitions in the preamble, e.g. with `\newenvironment`,
-`\NewDocumentEnvironment`, `\newtheorem`, and `\declaretheorem` (thmtools).
+`\NewDocumentEnvironment`, `\newtheorem`, `\declaretheorem` (thmtools), and
+`\newkeytheorem` (keytheorems).
 
 A lot of packages are supported, see the path `/autoload/vimtex/complete` for
 a relevant file listing.
