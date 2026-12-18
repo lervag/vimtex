@@ -13,6 +13,14 @@
 \declaretheorem[name=Remark]{testthmF, testthmG}
 \declaretheoremstyle[spaceabove=6pt]{teststyle}
 
+% keytheorems (not loaded, as it is incompatible with thmtools)
+\newkeytheorem{testthmH}[name=Theorem, style=plain]
+\newkeytheorem{testthmI, testthmJ}[sibling=testthmH]
+\renewkeytheorem{testthmK}
+\providekeytheorem{ testthmL }[name=Lemma]
+\declarekeytheorem{testthmM}
+\newkeytheoremstyle{teststyleB}[headfont=\bfseries]
+
 \begin{document}
 
 \end{document}
