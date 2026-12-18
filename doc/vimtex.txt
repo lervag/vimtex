@@ -6024,7 +6024,7 @@ reacts to the compiler program output. >vim
     " functionality. The below conditional must likely be changed to be
     " useful, of course!
     if a:msg =~# 'error'
-      call vimtex#compiler#callback(!vimtex#qf#inquire(b:vimtex.tex))
+      call vimtex#compiler#callback(2 + vimtex#qf#inquire(b:vimtex.tex))
     endif
   endfunction
 
@@ -6965,10 +6965,44 @@ information about the VimTeX code.
 ------------------------------------------------------------------------------
 API REFERENCE                                                 *vimtex-code-api*
 
-This is an API reference of the most useful VimTeX functions available to
-users for customization.
+This is an API reference of the most useful VimTeX functions and variables
+available to users for customization.
 
 Note: This reference is currently a work in progress!
+
+*b:vimtex.compiler.status*
+  The status of the compiler for the current project. It is a |Number| with
+  one of the following values:
+
+  -1: The compiler has not been started
+   0: The compiler was stopped, e.g. with |:VimtexStop|
+   1: Compilation in progress
+   2: The last compilation succeeded
+   3: The last compilation failed
+
+  In continuous mode, the status goes back to 1 every time the compiler starts
+  a new compilation, and it is 0 only after the compiler is stopped. After
+  a single shot compilation (|:VimtexCompileSS|) has finished, the status
+  remains 2 or 3. Use `b:vimtex.compiler.continuous` to check which mode the
+  compiler is in.
+
+  The status is updated by |vimtex#compiler#callback|.
+
+  This is useful e.g. for a statusline. Notice that `b:vimtex` is only
+  defined for buffers that VimTeX handles: >vim
+
+    function! VimtexStatus() abort
+      let l:status = get(get(b:, 'vimtex', {}), 'compiler', {})
+            \ ->get('status', -1)
+      return get({1: '⟳', 2: '✓', 3: '✗'}, l:status, '')
+    endfunction
+
+    set statusline+=%{VimtexStatus()}
+<
+  With Lua, |vim.tbl_get()| gives `nil` if `b:vimtex` is not defined: >lua
+
+    local status = vim.tbl_get(vim.b, "vimtex", "compiler", "status")
+<
 
 *vimtex#cite#get_entry*
   Returns a citation entry. It takes an option `key` argument. If a `key` is
@@ -6989,15 +7023,17 @@ Note: This reference is currently a work in progress!
     endfunction
 
 *vimtex#compiler#callback*
-  Utility function to be used as a compiler callback function. Takes a single
-  argument, which is the compiler status:
+  Utility function to be used as a compiler callback function, e.g. for
+  a custom compiler. Takes a single argument, which is the new compiler
+  status:
 
   1: Compilation cycle has started
   2: Compilation complete - Success
   3: Compilation complete - Failed
 
-  The function does several useful things based on the status, such as running
-  the |VimtexEventCompiling|, |VimtexEventCompileFailed| and
+  The function stores the value in |b:vimtex.compiler.status| and does
+  several useful things based on it, such as running the
+  |VimtexEventCompiling|, |VimtexEventCompileFailed| and
   |VimtexEventCompileSuccess| events.
 
   Note: The callback applies to the project of the current buffer. If the
