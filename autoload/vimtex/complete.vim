@@ -854,13 +854,17 @@ function! s:gather_candidates_from_newenvironments(lines, label) abort " {{{1
 
   let l:re = '\v\\((renew|new)environment'
         \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
-        \ . '|(renew|new)theorem|declaretheorem)>'
+        \ . '|(renew|new)theorem|declaretheorem'
+        \ . '|(new|renew|provide|declare)keytheorem)>'
   let l:re_env = '\v\\((renew|new)environment'
         \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
         \ . '|(renew|new)theorem)\*?\s*\{\\?\zs[^}]*'
 
   " thmtools: \declaretheorem[opts]{name1,name2} or \declaretheorem{name}[opts]
   let l:re_thm = '\v\\declaretheorem\s*%(\[[^]]*\])?\s*\{\zs[^}]*\ze\}'
+
+  " keytheorems: \newkeytheorem{name1,name2}[opts]
+  let l:re_keythm = '\v\\(new|renew|provide|declare)keytheorem\s*\{\zs[^}]*'
 
   let l:names = []
   let l:n = len(a:lines)
@@ -876,6 +880,8 @@ function! s:gather_candidates_from_newenvironments(lines, label) abort " {{{1
         let l:line .= ' ' . a:lines[l:j]
       endwhile
       let l:names += split(matchstr(l:line, l:re_thm), '\s*,\s*')
+    elseif l:line =~# '\\\a*keytheorem\>'
+      let l:names += split(matchstr(l:line, l:re_keythm), '\s*,\s*')
     else
       let l:names += [matchstr(l:line, l:re_env)]
     endif
