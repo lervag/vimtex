@@ -16,6 +16,41 @@ function! vimtex#parser#preamble(file, ...) abort " {{{1
 endfunction
 
 " }}}1
+function! vimtex#parser#theorems(lines) abort " {{{1
+  " Return the names of theorem environments defined in a list of lines of
+  " TeX. Supported definitions:
+  "
+  "   \newtheorem{name}...                (LaTeX/amsthm, also \renewtheorem)
+  "   \declaretheorem[opts]{name1,name2}  (thmtools)
+  "   \declaretheorem{name1,name2}[opts]  (thmtools)
+  "   \newkeytheorem{name1,name2}[opts]   (keytheorems, also \renewkeytheorem,
+  "                                        \providekeytheorem and
+  "                                        \declarekeytheorem)
+  let l:re_cmd = '\v^\s*\\%(%(re)?newtheorem|declaretheorem'
+        \ . '|%(new|renew|provide|declare)keytheorem)>'
+  let l:re_name = l:re_cmd . '\*?\s*%(\[[^]]*\])?\s*\{\zs[^}]*\ze\}'
+
+  let l:names = []
+  let l:n = len(a:lines)
+  for l:i in range(l:n)
+    let l:line = a:lines[l:i]
+    if l:line !~# l:re_cmd | continue | endif
+
+    " The arguments may span several lines
+    let l:j = l:i
+    while l:line !~# l:re_name && l:j < min([l:i + 20, l:n - 1])
+      let l:j += 1
+      let l:line .= ' ' . a:lines[l:j]
+    endwhile
+
+    let l:names += map(split(matchstr(l:line, l:re_name), ','),
+          \ {_, x -> trim(x)})
+  endfor
+
+  return filter(l:names, {_, x -> !empty(x)})
+endfunction
+
+" }}}1
 function! vimtex#parser#auxiliary(file) abort " {{{1
   return vimtex#parser#auxiliary#parse(a:file)
 endfunction

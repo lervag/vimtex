@@ -20,7 +20,7 @@ call assert_equal(
       \ ['testthmA', 'testthmB', 'testthmC', 'testthmD',
       \  'testthmE', 'testthmF', 'testthmG', 'testthmH',
       \  'testthmI', 'testthmJ', 'testthmK', 'testthmL',
-      \  'testthmM'],
+      \  'testthmM', 'testthmN', 'testthmO'],
       \ map(s:candidates, 'v:val.word'))
 
 call vimtex#test#finished()

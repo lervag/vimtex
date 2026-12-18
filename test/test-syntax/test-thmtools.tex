@@ -1,0 +1,27 @@
+\documentclass{article}
+\usepackage{amsthm}
+\usepackage{thmtools}
+
+\declaretheoremstyle[spaceabove=6pt, headfont=\bfseries]{mystyle}
+\declaretheorem[name=Theorem, style=mystyle]{thm}
+\declaretheorem{lemma, corollary}[sibling=thm]
+\declaretheorem[
+  name=Proposition,
+  style=plain,
+]{prop}
+
+\begin{document}
+
+\begin{thm}[Pythagoras]
+  A theorem.
+\end{thm}
+
+\begin{corollary}
+  A corollary.
+\end{corollary}
+
+\begin{prop}
+  A proposition.
+\end{prop}
+
+\end{document}

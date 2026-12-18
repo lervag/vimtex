@@ -1,0 +1,31 @@
+\documentclass{article}
+\usepackage[thmtools-compat]{keytheorems}
+
+\newkeytheoremstyle{mystyle}{headfont=\bfseries, notefont=\itshape}
+\newkeytheorem{thm}[name=Theorem, style=mystyle]
+\newkeytheorem{lemma, corollary}[sibling=thm]
+\providekeytheorem{
+  prop,
+  conj}[name=Proposition]
+\declaretheorem[name=Definition]{defn}
+\keytheoremset{thmtools-compat}
+
+\begin{document}
+
+\begin{thm}[Pythagoras]
+  A theorem.
+\end{thm}
+
+\begin{corollary}
+  A corollary.
+\end{corollary}
+
+\begin{conj}
+  A conjecture.
+\end{conj}
+
+\begin{defn}
+  A definition.
+\end{defn}
+
+\end{document}

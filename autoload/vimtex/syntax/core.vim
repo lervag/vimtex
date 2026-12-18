@@ -2679,16 +2679,11 @@ endfunction
 " }}}1
 
 function! s:gather_newtheorems() abort " {{{1
-  let l:lines = vimtex#parser#preamble(b:vimtex.tex)
-
-  call filter(l:lines, {_, x -> x =~# '^\s*\\newtheorem\>'})
-  call map(l:lines, {_, x -> matchstr(x, '^\s*\\newtheorem\>\*\?{\zs[^}]*')})
+  let l:names = vimtex#parser#theorems(vimtex#parser#preamble(b:vimtex.tex))
 
   " Environment names may contain regex special characters, e.g. a quote (which
   " is also the pattern delimiter used in vimtex#syntax#core#init_post())
-  call map(l:lines, {_, x -> escape(x, '\"~.*[]^$')})
-
-  return l:lines
+  return map(l:names, {_, x -> escape(x, '\"~.*[]^$')})
 endfunction
 
 " }}}1

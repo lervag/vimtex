@@ -850,42 +850,16 @@ function! s:gather_candidates_from_newenvironments(lines, label) abort " {{{1
   " Arguments:
   "   a:lines   Lines of TeX that may contain \newenvironments (or some
   "             variant, e.g. as provided by xparse and standard declaration)
+  "             or theorem definitions (see vimtex#parser#theorems())
   "   a:label   Label to use in the menu
 
   let l:re = '\v\\((renew|new)environment'
-        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
-        \ . '|(renew|new)theorem|declaretheorem'
-        \ . '|(new|renew|provide|declare)keytheorem)>'
-  let l:re_env = '\v\\((renew|new)environment'
-        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment'
-        \ . '|(renew|new)theorem)\*?\s*\{\\?\zs[^}]*'
+        \ . '|(New|Renew|Provide|Declare)DocumentEnvironment)'
+        \ . '\*?\s*\{\\?\zs[^}]*'
 
-  " thmtools: \declaretheorem[opts]{name1,name2} or \declaretheorem{name}[opts]
-  let l:re_thm = '\v\\declaretheorem\s*%(\[[^]]*\])?\s*\{\zs[^}]*\ze\}'
-
-  " keytheorems: \newkeytheorem{name1,name2}[opts]
-  let l:re_keythm = '\v\\(new|renew|provide|declare)keytheorem\s*\{\zs[^}]*'
-
-  let l:names = []
-  let l:n = len(a:lines)
-  for l:i in range(l:n)
-    let l:line = a:lines[l:i]
-    if l:line !~# l:re | continue | endif
-
-    if l:line =~# '\\declaretheorem\>'
-      " The optional argument may span several lines
-      let l:j = l:i
-      while l:line !~# l:re_thm && l:j < min([l:i + 20, l:n - 1])
-        let l:j += 1
-        let l:line .= ' ' . a:lines[l:j]
-      endwhile
-      let l:names += split(matchstr(l:line, l:re_thm), '\s*,\s*')
-    elseif l:line =~# '\\\a*keytheorem\>'
-      let l:names += split(matchstr(l:line, l:re_keythm), '\s*,\s*')
-    else
-      let l:names += [matchstr(l:line, l:re_env)]
-    endif
-  endfor
+  let l:names = map(filter(copy(a:lines), 'v:val =~# l:re'),
+        \ {_, x -> matchstr(x, l:re)})
+  let l:names += vimtex#parser#theorems(a:lines)
 
   return map(filter(l:names, '!empty(v:val)'), {_, x -> {
         \ 'word': trim(x),
