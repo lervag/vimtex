@@ -54,6 +54,8 @@ VimTeX provides a filetype plugin for the `tex` and `bib` filetypes. These
 scripts are the main entry points for the bulk functionalities of VimTeX. They
 are both very simple: they ensure that the user wants to load VimTeX, then they
 execute the function `vimtex#init()` from [`autoload/vimtex.vim`](#vimtexvim).
+They also set `b:undo_ftplugin` (see `:help undo_ftplugin`), so that
+`vimtex#undo_ftplugin()` is called when the filetype of the buffer changes.
 
 # syntax
 VimTeX is also a syntax plugin and provides a `tex` syntax plugin script. The
@@ -97,6 +99,10 @@ for loading all of the VimTeX functionalities, except:
 The main initialization function calls `vimtex#mymodule#init_buffer()` for each
 submodule, if it exists. This function should take care of defining buffer
 local mappings, commands, and autocommands for the respective submodule.
+
+`vimtex#undo_ftplugin()` removes these again. The buffer local mappings from
+VimTeX scripts and the `:Vimtex*` commands are found automatically, but buffer
+local options and autocommand groups must be listed there.
 
 The initialization function also ensures that the current buffer is coupled with
 a corresponding state dictionary, see [autoload/vimtex/state.vim](#statevim).
