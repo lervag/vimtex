@@ -436,7 +436,7 @@ function! vimtex#delim#get_matching(delim) abort " {{{1
     if l:matching.is_open
       let l:matching.env_cmd = vimtex#cmd#get_at(l:lnum, l:cnum)
     else
-      unlet l:matching.env_cmd
+      unlet! l:matching.env_cmd
     endif
     let l:matching.name = matchstr(l:match, '{\zs\k*\ze\*\?}')
   endif
@@ -482,7 +482,7 @@ function! s:get_surrounding_env(type, opts) abort " {{{1
 
   while l:pos_val_open < l:pos_val_last && l:count < l:max_tries
     let l:count += 1
-    let l:open = vimtex#delim#get_prev(a:type, 'open')
+    let l:open = vimtex#delim#get_prev(a:type, 'open', {'env_cmd': v:false})
     if empty(l:open) | break | endif
 
     if len(l:opts.whitelist) == 0
@@ -494,6 +494,9 @@ function! s:get_surrounding_env(type, opts) abort " {{{1
       let l:pos_val_try = vimtex#pos#val(l:close) + strlen(l:close.match) - 1
       if l:pos_val_try >= l:pos_val_cursor
         call vimtex#pos#set_cursor(l:save_pos)
+        if has_key(l:open, 'name')
+          let l:open.env_cmd = vimtex#cmd#get_at(l:open.lnum, l:open.cnum)
+        endif
         return [l:open, l:close]
       endif
     endif
@@ -522,7 +525,11 @@ function! s:get_surrounding_delim(type) abort " {{{1
 
     let l:pos_val_open = vimtex#pos#val(l:open)
 
-    let l:close = vimtex#delim#get_matching(l:open)
+    " Optimize: Most delimiters are closed on the same line and can be skipped
+    "           without a full search, which is much slower
+    let l:close = s:is_closed_on_line(l:open, l:pos_val_cursor)
+          \ ? {}
+          \ : s:get_matching_in_env(l:open, l:pos_val_cursor)
     if !empty(l:close) && s:is_valid_delim_pair(l:open, l:close)
       let l:pos_val_try = vimtex#pos#val(l:close) + strlen(l:close.match) - 1
       if l:pos_val_try >= l:pos_val_cursor
@@ -595,6 +602,60 @@ endfunction
 
 " }}}1
 
+function! s:is_closed_on_line(open, pos_val_cursor) abort " {{{1
+  " Quickly check if a delimiter is closed on the same line and before the
+  " cursor. This does not look up the syntax, which is slow. Thus, delimiters
+  " inside a comment are matched with other delimiters in the same comment.
+  if !has_key(a:open, 'skip') | return v:false | endif
+
+  let l:save_pos = vimtex#pos#get_cursor()
+  call vimtex#pos#set_cursor(a:open)
+  let [l:lnum, l:cnum] = searchpairpos(a:open.re.open, '', a:open.re.close,
+        \ 'nW', function('s:is_math_env_bracket'), a:open.lnum)
+  call vimtex#pos#set_cursor(l:save_pos)
+  if l:lnum == 0 | return v:false | endif
+
+  let l:line = getline(l:lnum)
+  let l:match = matchstr(l:line, '^' . a:open.re.close, l:cnum-1)
+  if vimtex#pos#val(l:lnum, l:cnum) + strlen(l:match) - 1 >= a:pos_val_cursor
+    return v:false
+  endif
+
+  " Don't trust the result if a comment may start or end between the delimiters
+  return strpart(l:line, a:open.cnum - 1, l:cnum - a:open.cnum)
+        \ !~# '%\|\\\%(if\|else\|fi\)'
+endfunction
+
+" }}}1
+function! s:get_matching_in_env(open, pos_val_cursor) abort " {{{1
+  " This is similar to vimtex#delim#get_matching(), but in math zones it only
+  " searches until the end of the current environment, since a match after that
+  " is not valid, see s:is_valid_delim_pair(). Without this restriction, every
+  " unmatched delimiter, e.g. `[` in `$[0, 1)$`, leads to a slow search through
+  " the rest of the document.
+  "
+  " Returns an empty dictionary if the environment ends before the cursor.
+  if !vimtex#syntax#in_mathzone(a:open.lnum, a:open.cnum)
+    return vimtex#delim#get_matching(a:open)
+  endif
+
+  let l:env = s:get_unmatched_env(
+        \ a:open, 'close', vimtex#pos#val(line('$') + 1, 1))
+  if empty(l:env)
+    return vimtex#delim#get_matching(a:open)
+  endif
+
+  if vimtex#pos#val(l:env) + strlen(l:env.match) - 1 < a:pos_val_cursor
+    return {}
+  endif
+
+  let l:close = vimtex#delim#get_matching(
+        \ extend({'gms_lastline': l:env.lnum}, a:open))
+  unlet l:close.gms_lastline
+  return l:close
+endfunction
+
+" }}}1
 function! s:is_valid_delim_pair(open, close) abort " {{{1
   " A math delimiter pair is only valid if both delimiters live inside the same
   " environment, i.e. if the pair does not cross any environment boundary. This
@@ -613,13 +674,13 @@ function! s:is_valid_delim_pair(open, close) abort " {{{1
 
   " An unmatched environment close before a:close means a:close is outside the
   " environment of a:open, cf. `(` and `)` in `\begin{x} ( \end{x} )`.
-  if s:has_unmatched_env(a:open, 'close', l:pos_val_close)
+  if !empty(s:get_unmatched_env(a:open, 'close', l:pos_val_close))
     return v:false
   endif
 
   " An unmatched environment open after a:open means a:close is nested deeper
   " than a:open, cf. `(` and `)` in `( \begin{x} ) \end{x}`.
-  if s:has_unmatched_env(a:close, 'open', l:pos_val_open)
+  if !empty(s:get_unmatched_env(a:close, 'open', l:pos_val_open))
     return v:false
   endif
 
@@ -627,9 +688,9 @@ function! s:is_valid_delim_pair(open, close) abort " {{{1
 endfunction
 
 " }}}1
-function! s:has_unmatched_env(pos, side, pos_val_bound) abort " {{{1
-  " Detect whether there is an environment delimiter of the given side between
-  " a:pos and a:pos_val_bound whose counterpart lies outside that region.
+function! s:get_unmatched_env(pos, side, pos_val_bound) abort " {{{1
+  " Get the first environment delimiter of the given side between a:pos and
+  " a:pos_val_bound whose counterpart lies outside that region, if any.
   " Properly nested environments are skipped, since they do not constitute
   " a boundary.
   let l:pos_val = vimtex#pos#val(a:pos)
@@ -638,26 +699,27 @@ function! s:has_unmatched_env(pos, side, pos_val_bound) abort " {{{1
   for l:_ in range(10)
     let l:env = a:side ==# 'close'
           \ ? vimtex#delim#get_next_after(l:pos, 'env_all', 'close')
-          \ : vimtex#delim#get_prev_before(l:pos, 'env_all', 'open')
-    if empty(l:env) | return v:false | endif
+          \ : vimtex#delim#get_prev_before(
+          \   l:pos, 'env_all', 'open', {'env_cmd': v:false})
+    if empty(l:env) | return {} | endif
 
     " Stop as soon as the search leaves the region of interest
     let l:pos_val_env = vimtex#pos#val(l:env)
     if a:side ==# 'close'
       if l:pos_val_env + strlen(l:env.match) - 1 >= a:pos_val_bound
-        return v:false
+        return {}
       endif
     elseif l:pos_val_env <= a:pos_val_bound
-      return v:false
+      return {}
     endif
 
     let l:corr = vimtex#delim#get_matching(l:env)
-    if empty(l:corr) | return v:true | endif
+    if empty(l:corr) | return l:env | endif
 
     if a:side ==# 'close'
           \ ? vimtex#pos#val(l:corr) < l:pos_val
           \ : vimtex#pos#val(l:corr) > l:pos_val
-      return v:true
+      return l:env
     endif
 
     let l:pos = a:side ==# 'close'
@@ -665,7 +727,7 @@ function! s:has_unmatched_env(pos, side, pos_val_bound) abort " {{{1
           \ : vimtex#pos#prev(l:env)
   endfor
 
-  return v:false
+  return {}
 endfunction
 
 " }}}1
@@ -732,6 +794,8 @@ function! s:get_delim(opts) abort " {{{1
   "                      close
   "                      both
   "     'syn_exclude' :  Don't match in given syntax
+  "     'env_cmd'     :  Set to false to not parse the full \begin command,
+  "                      which is relatively slow (default: true)
   "  }
   "
   " Returns:
@@ -752,12 +816,17 @@ function! s:get_delim(opts) abort " {{{1
   "
   let l:save_pos = vimtex#pos#get_cursor()
   let l:re = g:vimtex#delim#re[a:opts.type][a:opts.side]
+
+  " Optimize: The old regex engine is much faster for these patterns
+  let l:re_search = '\%#=1' . l:re
+
   while 1
     let [l:lnum, l:cnum] = a:opts.direction ==# 'next'
-          \ ? searchpos(l:re, 'cnW', line('.') + g:vimtex_delim_stopline)
+          \ ? searchpos(l:re_search, 'cnW', line('.') + g:vimtex_delim_stopline)
           \ : a:opts.direction ==# 'prev'
-          \   ? searchpos(l:re, 'bcnW', max([line('.') - g:vimtex_delim_stopline, 1]))
-          \   : searchpos(l:re, 'bcnW', line('.'))
+          \   ? searchpos(l:re_search, 'bcnW',
+          \       max([line('.') - g:vimtex_delim_stopline, 1]))
+          \   : searchpos(l:re_search, 'bcnW', line('.'))
     if l:lnum == 0 | break | endif
 
     if has_key(a:opts, 'syn_exclude')
@@ -830,7 +899,7 @@ function! s:parser_env.detect(match) dict abort " {{{1
 endfunction
 
 " }}}1
-function! s:parser_env.parse(ctx, ...) dict abort " {{{1
+function! s:parser_env.parse(ctx, opts) dict abort " {{{1
   let result = extend(deepcopy(self), a:ctx, 'keep')
   unlet result.detect
   unlet result.parse
@@ -845,7 +914,7 @@ function! s:parser_env.parse(ctx, ...) dict abort " {{{1
         \ ? line('.') + g:vimtex_delim_stopline
         \ : max([1, line('.') - g:vimtex_delim_stopline])
 
-  if result.is_open
+  if result.is_open && get(a:opts, 'env_cmd', v:true)
     let result.env_cmd = vimtex#cmd#get_at(a:ctx.lnum, a:ctx.cnum)
   endif
 
@@ -1063,7 +1132,7 @@ function! s:parser_delim_unmatched.get_matching() dict abort " {{{1
       let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
             \ self.gms_flags,
             \ 'index(misses, [line("."), col(".")]) >= 0',
-            \ 0, s:get_timeout())
+            \ get(self, 'gms_lastline'), s:get_timeout())
     catch /E118/
       let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
             \ self.gms_flags,
@@ -1163,7 +1232,7 @@ function! s:parser_delim.get_matching() dict abort " {{{1
           \ self.re.close,
           \ self.gms_flags,
           \ self.skip,
-          \ 0,
+          \ get(self, 'gms_lastline'),
           \ s:get_timeout()
           \)
   catch /E118/
@@ -1183,15 +1252,21 @@ endfunction
 
 " }}}1
 function! s:parser_delim.skip() dict abort " {{{1
-  let l:cnum = col('.')
-  if synIDattr(synID(line('.'), l:cnum, 0), 'name') =~? 'comment'
+  if synIDattr(synID(line('.'), col('.'), 0), 'name') =~? 'comment'
     return v:true
   endif
 
+  return s:is_math_env_bracket()
+endfunction
+
+" }}}1
+
+function! s:is_math_env_bracket() abort " {{{1
   " Skip brackets that are part of the math environment delimiters \(, \),
   " \[ and \], i.e. brackets preceded by an odd number of backslashes. Note
   " that the bracket in e.g. `\\[2pt]` is not escaped.
   let l:line = getline('.')
+  let l:cnum = col('.')
   return l:line[l:cnum - 1] =~# '[][()]'
         \ && strpart(l:line, 0, l:cnum - 1) =~# g:vimtex#re#not_bslash . '\\$'
 endfunction
