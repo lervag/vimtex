@@ -228,7 +228,11 @@ function! s:parse_packages(preamble_joined) abort " {{{1
   " Regex pattern:
   " - Match contains package name(s)
   " - First submatch contains package options
-  let l:pat = g:vimtex#re#not_comment .. g:vimtex#re#not_bslash
+  "
+  " Note: Comments are already removed from the joined preamble. It is important
+  "       to NOT use g:vimtex#re#not_comment here, because the look-behind is
+  "       very slow on such a long string.
+  let l:pat = g:vimtex#re#not_bslash
       \ .. '\v\\%(usep|RequireP)ackage\s*%(\[([^[\]]*)\])?\s*\{\s*\zs%([^{}]+\S)\ze\s*\}'
 
   let l:packages = {}
