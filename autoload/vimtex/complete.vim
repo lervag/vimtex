@@ -723,7 +723,15 @@ function! s:get_packages() abort " {{{1
 
   call vimtex#paths#popd()
 
+  call vimtex#kpsewhich#prefetch(
+        \ map(copy(l:missing), {_, x -> s:package_to_filename(x)}))
+
   return l:packages + l:missing
+endfunction
+
+" }}}1
+function! s:package_to_filename(pkg) abort " {{{1
+  return a:pkg =~# '^class-' ? a:pkg[6:] . '.cls' : a:pkg . '.sty'
 endfunction
 
 " }}}1
@@ -745,9 +753,7 @@ function! s:load_from_package(pkg, type) abort " {{{1
       let l:current.candidates = {'cmd': [], 'env': []}
     endif
 
-    let l:filename = a:pkg =~# '^class-'
-          \ ? vimtex#kpsewhich#find(a:pkg[6:] . '.cls')
-          \ : vimtex#kpsewhich#find(a:pkg . '.sty')
+    let l:filename = vimtex#kpsewhich#find(s:package_to_filename(a:pkg))
 
     let l:ftime = getftime(l:filename)
     if l:ftime > get(l:current, 'ftime', -1)
