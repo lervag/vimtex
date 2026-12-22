@@ -24,8 +24,17 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
   let l:content = vimtex#parser#tex(a:file)
   let l:matchers = vimtex#parser#toc#get_matchers()
 
+  " Optimize: Find the relevant lines with a single prefilter search. This gives
+  "           a considerable speedup for large documents.
+  let l:lines = uniq(map(
+        \ matchstrlist(
+        \   map(copy(l:content), {_, x -> x[2]}),
+        \   l:matchers.prefilter),
+        \ {_, x -> x.idx}))
+
   let l:max_level = 0
-  for [l:file, l:lnum, l:line] in l:content
+  for l:i in l:lines
+    let l:line = l:content[l:i][2]
     if l:line =~# l:matchers.d['section'].re
       let l:max_level = max([
             \ l:max_level,
@@ -43,33 +52,25 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
   " Begin parsing LaTeX files
   "
   let l:context = {}
-  let l:lnum_total = 0
+  let l:last = -1
+  let l:end = len(l:content) - 1
   let l:matcher_list = l:matchers.preamble
-  for [l:file, l:lnum, l:line] in l:content
-    let l:lnum_total += 1
-
+  for l:i in l:lines + [l:end + 1]
     " Handle multi-line entries
-    if has_key(l:context, 'continue')
+    while has_key(l:context, 'continue') && l:last < min([l:i, l:end])
+      let l:last += 1
       call extend(l:context, {
-            \ 'line': l:line,
-            \ 'lnum': l:lnum,
-            \ 'lnum_total': l:lnum_total,
+            \ 'line': l:content[l:last][2],
+            \ 'lnum': l:content[l:last][1],
+            \ 'lnum_total': l:last + 1,
             \ 'entry': get(l:entries, -1, {}),
             \})
       call l:matchers.d[l:context.continue].continue(l:context)
-      continue
-    endif
+    endwhile
+    if l:last >= l:i || l:i > l:end | continue | endif
 
-    let l:context = {
-          \ 'file': l:file,
-          \ 'line': l:line,
-          \ 'lnum': l:lnum,
-          \ 'lnum_total': l:lnum_total,
-          \ 'level': s:level,
-          \ 'max_level': l:max_level,
-          \ 'entry': get(l:entries, -1, {}),
-          \ 'num_entries': len(l:entries),
-          \}
+    let l:last = l:i
+    let [l:file, l:lnum, l:line] = l:content[l:i]
 
     " Detect end of preamble
     if s:level.preamble && l:line =~# '\v^\s*\\begin\{document\}'
@@ -78,8 +79,16 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
       continue
     endif
 
-    " Apply prefilter - this gives considerable speedup for large documents
-    if l:line !~# l:matchers.prefilter | continue | endif
+    let l:context = {
+          \ 'file': l:file,
+          \ 'line': l:line,
+          \ 'lnum': l:lnum,
+          \ 'lnum_total': l:i + 1,
+          \ 'level': s:level,
+          \ 'max_level': l:max_level,
+          \ 'entry': get(l:entries, -1, {}),
+          \ 'num_entries': len(l:entries),
+          \}
 
     " Apply the matchers
     for l:matcher in l:matcher_list
@@ -196,7 +205,8 @@ function! vimtex#parser#toc#get_matchers() abort " {{{1
   endfor
 
   " Populate the prefilter
-  let l:cmds = []
+  " Note: 'begin' is necessary to detect the end of the preamble
+  let l:cmds = ['begin']
   let l:re = ''
   for l:matcher in l:matchers.all
     let l:cmds += get(l:matcher, 'prefilter_cmds', [])
