@@ -21,6 +21,18 @@ call writefile([
 call setfperm(s:fake_dir . '/texpresso', 'rwxr-xr-x')
 let $PATH = s:fake_dir . ':' . $PATH
 
+function! WaitFor(text) abort
+  " Wait until the fake process has received a message with the given text
+  for l:_ in range(500)
+    if filereadable(s:protocol)
+          \ && match(readfile(s:protocol), '\V' . a:text) >= 0
+      return
+    endif
+    sleep 10m
+  endfor
+  call assert_report('Message not received: ' . a:text)
+endfunction
+
 filetype plugin on
 
 let g:vimtex_view_automatic = 0
@@ -42,7 +54,7 @@ try
   call b:vimtex.compiler.texpresso_synctex_forward()
   call b:vimtex.compiler.texpresso_previous_page()
   call b:vimtex.compiler.texpresso_next_page()
-  sleep 100m
+  call WaitFor('next-page')
 
   " Changes on disk and later edits must be sent after the buffer is reloaded
   set autoread
@@ -53,10 +65,9 @@ try
     call v:lua.vim.uv.fs_utime(s:file, localtime() + 9, localtime() + 9)
     silent execute s:cmd
     call setline(1, 'edited after ' . s:cmd)
-    sleep 50m
+    call WaitFor('edited after ' . s:cmd)
     silent write
   endfor
-  sleep 100m
   let s:reloads = filter(
         \ map(readfile(s:protocol)[s:sent:], 'json_decode(v:val)'),
         \ 'v:val[0] =~# "open\\|change-lines"')
