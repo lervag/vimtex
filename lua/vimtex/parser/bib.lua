@@ -236,7 +236,7 @@ local function get_tag_value_concat(body, head, strings, pre_value)
     new_head = matchend(body, "^%s*", i)
   elseif first_char == '"' then
     local index = body:find('[^\\]"', head + 1)
-    if index < 0 then
+    if not index then
       return "bib.lua: get_tag_value_concat failed", -1
     end
 
