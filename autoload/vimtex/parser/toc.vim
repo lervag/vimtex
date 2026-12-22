@@ -24,23 +24,31 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
   let l:content = vimtex#parser#tex(a:file)
   let l:matchers = vimtex#parser#toc#get_matchers()
 
-  " Optimize: Find the relevant lines with a single prefilter search. This gives
-  "           a considerable speedup for large documents.
-  let l:lines = uniq(map(
-        \ matchstrlist(
-        \   map(copy(l:content), {_, x -> x[2]}),
-        \   l:matchers.prefilter),
-        \ {_, x -> x.idx}))
+  " Optimize: Find the relevant lines with a single search for the prefilter and
+  "           then one search for each matcher. This gives a considerable
+  "           speedup for large documents.
+  let l:lines = s:find_lines(
+        \ map(copy(l:content), {i, x -> [i, x[2]]}),
+        \ l:matchers.prefilter)
+  let l:matched = {}
+  for l:matcher in l:matchers.all
+    for [l:i, l:_] in s:find_lines(l:lines, l:matcher.re)
+      let l:matched[l:i] = add(get(l:matched, l:i, []), l:matcher)
+    endfor
+  endfor
+
+  " Always include the end of the preamble
+  let l:re_begin_document = '\v^\s*\\begin\{document\}'
+  for [l:i, l:_] in s:find_lines(l:lines, l:re_begin_document)
+    let l:matched[l:i] = get(l:matched, l:i, [])
+  endfor
 
   let l:max_level = 0
-  for l:i in l:lines
-    let l:line = l:content[l:i][2]
-    if l:line =~# l:matchers.d['section'].re
-      let l:max_level = max([
-            \ l:max_level,
-            \ vimtex#parser#toc#level(l:matchers.d['section'].level(l:line)),
-            \])
-    endif
+  for [l:_, l:line] in s:find_lines(l:lines, l:matchers.d['section'].re)
+    let l:max_level = max([
+          \ l:max_level,
+          \ vimtex#parser#toc#level(l:matchers.d['section'].level(l:line)),
+          \])
   endfor
 
   call s:level.reset('preamble', l:max_level)
@@ -54,8 +62,8 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
   let l:context = {}
   let l:last = -1
   let l:end = len(l:content) - 1
-  let l:matcher_list = l:matchers.preamble
-  for l:i in l:lines + [l:end + 1]
+  let l:in_preamble = v:true
+  for l:i in sort(map(keys(l:matched), 'str2nr(v:val)'), 'n') + [l:end + 1]
     " Handle multi-line entries
     while has_key(l:context, 'continue') && l:last < min([l:i, l:end])
       let l:last += 1
@@ -73,9 +81,9 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
     let [l:file, l:lnum, l:line] = l:content[l:i]
 
     " Detect end of preamble
-    if s:level.preamble && l:line =~# '\v^\s*\\begin\{document\}'
+    if l:in_preamble && l:line =~# l:re_begin_document
       let s:level.preamble = 0
-      let l:matcher_list = l:matchers.content
+      let l:in_preamble = v:false
       continue
     endif
 
@@ -91,15 +99,19 @@ function! vimtex#parser#toc#parse(file) abort " {{{1
           \}
 
     " Apply the matchers
-    for l:matcher in l:matcher_list
-      if l:line =~# l:matcher.re
-        let l:entry = l:matcher.get_entry(l:context)
+    for l:matcher in l:matched[l:i]
+      if l:in_preamble
+            \ ? !get(l:matcher, 'in_preamble')
+            \ : !get(l:matcher, 'in_content', 1)
+        continue
+      endif
 
-        if type(l:entry) == v:t_list
-          call extend(l:entries, l:entry)
-        elseif !empty(l:entry)
-          call add(l:entries, l:entry)
-        endif
+      let l:entry = l:matcher.get_entry(l:context)
+
+      if type(l:entry) == v:t_list
+        call extend(l:entries, l:entry)
+      elseif !empty(l:entry)
+        call add(l:entries, l:entry)
       endif
     endfor
   endfor
@@ -135,8 +147,6 @@ endfunction
 function! vimtex#parser#toc#get_matchers() abort " {{{1
   let l:matchers = {
         \ 'all': [],
-        \ 'preamble': [],
-        \ 'content': [],
         \ 'd': {},
         \}
 
@@ -194,14 +204,6 @@ function! vimtex#parser#toc#get_matchers() abort " {{{1
               \}
       endfunction
     endif
-
-    " Populate the 'preamble' and 'content' lists
-    if get(l:matcher, 'in_preamble')
-      call add(l:matchers.preamble, l:matcher)
-    endif
-    if get(l:matcher, 'in_content', 1)
-      call add(l:matchers.content, l:matcher)
-    endif
   endfor
 
   " Populate the prefilter
@@ -241,6 +243,20 @@ let s:sec_to_value = {
       \ 'chapter': 8,
       \ 'part': 9,
       \}
+
+" }}}1
+
+function! s:find_lines(lines, re) abort " {{{1
+  " Find the lines that match a regex. The lines are specified as a list of
+  " items [index, text].
+  "
+  " Note: matchstrlist() respects 'ignorecase', thus the explicit \C.
+  return map(
+        \ uniq(map(
+        \   matchstrlist(map(copy(a:lines), 'v:val[1]'), '\C' . a:re),
+        \   'v:val.idx')),
+        \ 'a:lines[v:val]')
+endfunction
 
 " }}}1
 
