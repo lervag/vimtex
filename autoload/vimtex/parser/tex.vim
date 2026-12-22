@@ -190,11 +190,9 @@ function! s:parse(file, root, cache) abort " {{{1
   let l:parsed = []
 
   for l:val in l:current.lines
-    if type(l:val) == v:t_list
-      call add(l:parsed, l:val)
-    else
-      let l:parsed += s:parse(l:val.file, l:val.new_root, a:cache)
-    endif
+    let l:parsed += type(l:val) == v:t_list
+          \ ? l:val
+          \ : s:parse(l:val.file, l:val.new_root, a:cache)
   endfor
 
   return l:parsed
@@ -228,34 +226,33 @@ function! s:parse_current(file, root, current) abort " {{{1
   " Also load includes from glsentries
   let l:re_input = g:vimtex#re#tex_input . '|^\s*\\loadglsentries'
 
-  if filereadable(a:file)
-    let l:lnum = 0
-    for l:line in readfile(a:file)
-      let l:lnum += 1
-      call add(a:current.lines, [a:file, l:lnum, l:line])
+  if !filereadable(a:file) | return | endif
 
-      " Continue if the current line has \input{...} or similar
-      " Note: The 'stridx' is a minor optimization to avoid running a complex
-      "       regex on "simple" lines
-      if stridx(l:line, '\') < 0 || l:line !~# l:re_input
-        continue
-      endif
+  " Each item is either a list of consecutive lines or an included file
+  " Note: matchstrlist() respects 'ignorecase', thus the explicit \C.
+  let l:raw = readfile(a:file)
+  let l:lines = map(copy(l:raw), {i, x -> [a:file, i + 1, x]})
+  let l:start = 0
+  for l:idx in uniq(map(matchstrlist(l:raw, '\C' . l:re_input), 'v:val.idx'))
+    let l:line = l:raw[l:idx]
+    call add(a:current.lines, l:lines[l:start : l:idx])
+    let l:start = l:idx + 1
 
-      let l:result = vimtex#parser#tex#input_parser(l:line, a:file, a:root)
-      call add(a:current.lines, l:result)
+    let l:result = vimtex#parser#tex#input_parser(l:line, a:file, a:root)
+    call add(a:current.lines, l:result)
 
-      if a:file ==# l:result.file
-        call vimtex#log#error([
-              \ 'Recursive file inclusion!',
-              \ 'File: ' . fnamemodify(a:file, ':.'),
-              \ 'Line ' . l:lnum . ':',
-              \ l:line,
-              \])
-      else
-        call add(a:current.includes, l:result)
-      endif
-    endfor
-  endif
+    if a:file ==# l:result.file
+      call vimtex#log#error([
+            \ 'Recursive file inclusion!',
+            \ 'File: ' . fnamemodify(a:file, ':.'),
+            \ 'Line ' . (l:idx + 1) . ':',
+            \ l:line,
+            \])
+    else
+      call add(a:current.includes, l:result)
+    endif
+  endfor
+  call add(a:current.lines, l:lines[l:start :])
 endfunction
 
 " }}}1
