@@ -135,10 +135,12 @@ function! s:parse_labels(file, prefix) abort " {{{1
   let l:lines = filter(l:lines, 'v:val !~# ''sub@''')
   let l:lines = filter(l:lines, 'v:val !~# ''tocindent-\?[0-9]''')
 
+  " Optimize: Convert all lines at once, since there are many substitutions
+  let l:lines = split(vimtex#util#tex2unicode(join(l:lines, "\n")), "\n")
+
   " Parse labels from lines
   let l:labels = []
   for l:line in l:lines
-    let l:line = vimtex#util#tex2unicode(l:line)
     let l:tree = vimtex#util#tex2tree(l:line)[1:]
     if len(l:tree) < 2 | continue | endif
 
