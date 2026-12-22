@@ -205,7 +205,7 @@ function! s:bib_to_candidate(entry) abort " {{{2
   let l:cand.menu = copy(g:vimtex_complete_bib.menu_fmt)
   let l:cand.info = copy(g:vimtex_complete_bib.info_fmt)
   for [l:key, l:val] in items(l:substitutes)
-    let l:val = escape(l:val, '&')
+    let l:val = escape(l:val, '\&')
     let l:cand.mstr = substitute(l:cand.mstr, l:key, l:val, '')
     let l:cand.menu = substitute(l:cand.menu, l:key, l:val, '')
     let l:cand.info = substitute(l:cand.info, l:key, l:val, '')
@@ -221,7 +221,7 @@ function! s:bib_to_candidate(entry) abort " {{{2
   if !empty(g:vimtex_complete_bib.abbr_fmt)
     let l:cand.abbr = copy(g:vimtex_complete_bib.abbr_fmt)
     for [l:key, l:val] in items(l:substitutes)
-      let l:cand.abbr = substitute(l:cand.abbr, l:key, escape(l:val, '&'), '')
+      let l:cand.abbr = substitute(l:cand.abbr, l:key, escape(l:val, '\&'), '')
     endfor
   endif
 
