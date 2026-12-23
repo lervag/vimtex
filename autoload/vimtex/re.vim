@@ -5,7 +5,8 @@
 "
 
 let g:vimtex#re#not_bslash =  '\v%(\\@<!%(\\\\)*)@<='
-let g:vimtex#re#not_comment = '\v%(' . g:vimtex#re#not_bslash . '\%.*)@<!'
+let g:vimtex#re#comment = g:vimtex#re#not_bslash . '\%.*'
+let g:vimtex#re#not_comment = '\v%(' . g:vimtex#re#comment . ')@<!'
 
 let g:vimtex#re#tex_input_root =
       \ '\v^\c\s*\%\s*!?\s*tex\s+root\s*[=:]\s*\zs.*\ze\s*$'

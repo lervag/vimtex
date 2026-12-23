@@ -323,7 +323,8 @@ function! s:completer_cmd.gather_candidates_from_glossary_keys() dict abort " {{
   if !has_key(b:vimtex.packages, 'glossaries') | return [] | endif
 
   let l:preamble = vimtex#parser#preamble(b:vimtex.tex)
-  call map(l:preamble, {_, x -> substitute(x, '\s*%.*', '', 'g')})
+  let l:re_comment = '\s*' . g:vimtex#re#comment
+  call map(l:preamble, {_, x -> substitute(x, l:re_comment, '', '')})
   let l:glskeys = split(join(l:preamble, "\n"), '\n\s*\\glsaddkey\*\?')[1:]
   call map(l:glskeys, {_, x -> substitute(x, '\n\s*', '', 'g')})
   call map(l:glskeys, 'vimtex#util#tex2tree(v:val)[2:6]')

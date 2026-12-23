@@ -27,6 +27,7 @@ let s:packages = {
       \ 'biblatex-chicago': {'notes': v:true, 'useibid': v:true},
       \ 'amsmath': {},
       \ 'package2': {'draft': v:true},
+      \ 'package3': {'width': '50\%'},
       \ 'package': {'key': ''}
       \ }
 call assert_equal(s:packages, b:vimtex.packages)

@@ -28,6 +28,12 @@
 % Invalid syntax but parsed anyway
 \usepackage[draft]{package1, package2} % packages with a shared option
 
+% A comment after an escaped backslash
+\relax\\%\usepackage{commented}
+
+% An escaped percent sign is not a comment
+\usepackage[width=50\%]{package3}
+
 \begin{document}
 
 Hello, world!

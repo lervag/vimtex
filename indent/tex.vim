@@ -93,8 +93,10 @@ endfunction
 
 " }}}1
 function! s:clean_line(line) abort " {{{1
-  return substitute(a:line, '\s*\\\@<!%.*', '', '')
+  return substitute(a:line, s:re_comment, '', '')
 endfunction
+
+let s:re_comment = '\s*' . g:vimtex#re#comment
 
 " }}}1
 function! s:in_verbatim(lnum) abort " {{{1

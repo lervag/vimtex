@@ -494,7 +494,7 @@ endfunction
 " {{{1 Initialize module
 
 " Pattern to match section/chapter/...
-let s:section_search = '\v%(%(\\@<!%(\\\\)*)@<=\%.*)@<!\s*\\\zs('
+let s:section_search = g:vimtex#re#not_comment .. '\s*\\\zs('
       \ .. join([
       \   '%(sub)?paragraph>',
       \   '%(sub)*section>',

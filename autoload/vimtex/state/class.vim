@@ -36,7 +36,8 @@ function! vimtex#state#class#new(opts) abort " {{{1
 
   " Create single-line preamble-string without comments
   let l:preamble_joined = join(
-        \ map(copy(l:preamble), {_, x -> substitute(x, '\\\@<!%.*', '', '')}),
+        \ map(copy(l:preamble),
+        \     {_, x -> substitute(x, g:vimtex#re#comment, '', '')}),
         \ '')
 
   let [l:new.documentclass, l:new.documentclass_options] =

@@ -72,7 +72,7 @@ function! vimtex#parser#auxiliary#labels_manual() abort " {{{1
         \ { _, x -> stridx(x, '\label') >= 0 && x !~# '^\s*%' })
 
   " Remove trailing comments
-  call map(l:lines, { _, x -> substitute(x, '\\\@<!%.*$', '', '') })
+  call map(l:lines, { _, x -> substitute(x, g:vimtex#re#comment, '', '') })
 
   let l:labels = map(
         \ matchstrlist(l:lines, '\C\\label\s*{\zs[^}]\+\ze}'),
