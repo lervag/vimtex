@@ -5,7 +5,7 @@ syntax on
 
 nnoremap q :qall!<cr>
 
-silent edit test.tex
+silent edit test-general.tex
 
 normal! 7G
 let s:current = vimtex#delim#get_current('all', 'both')
