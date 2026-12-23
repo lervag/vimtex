@@ -51,11 +51,7 @@ endfunction
 " }}}1
 function! s:qf.fix_paths() abort " {{{1
   let l:qflist = getqflist()
-  try
-    let l:title = getqflist({'title': 1})
-  catch /E118/
-    let l:title = 'VimTeX errors'
-  endtry
+  let l:title = getqflist({'title': 1})
 
   for l:qf in l:qflist
     for l:type in self.types

@@ -910,9 +910,6 @@ function! s:parser_env.parse(ctx, opts) dict abort " {{{1
   let result.is_open = result.side ==# 'open'
 
   let result.gms_flags = result.is_open ? 'nW' : 'bnW'
-  let result.gms_stopline = result.is_open
-        \ ? line('.') + g:vimtex_delim_stopline
-        \ : max([1, line('.') - g:vimtex_delim_stopline])
 
   if result.is_open && get(a:opts, 'env_cmd', v:true)
     let result.env_cmd = vimtex#cmd#get_at(a:ctx.lnum, a:ctx.cnum)
@@ -930,13 +927,8 @@ endfunction
 
 " }}}1
 function! s:parser_env.get_matching() dict abort " {{{1
-  try
-    let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
-          \ self.gms_flags, '', 0, s:get_timeout())
-  catch /E118/
-    let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
-          \ self.gms_flags, '', self.gms_stopline)
-  endtry
+  let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
+        \ self.gms_flags, '', 0, s:get_timeout())
 
   let match = matchstr(getline(lnum), '^' . self.re.corr, cnum-1)
   return [match, lnum, cnum]
@@ -1090,9 +1082,6 @@ function! s:parser_delim_unmatched.parse(ctx, ...) dict abort " {{{1
         \ a:ctx.match =~# g:vimtex#delim#re.delim_all.open ? 'open' : 'close'
   let result.is_open = result.side ==# 'open'
   let result.gms_flags = result.is_open ? 'nW' : 'bnW'
-  let result.gms_stopline = result.is_open
-        \ ? line('.') + g:vimtex_delim_stopline
-        \ : max([1, line('.') - g:vimtex_delim_stopline])
   let result.delim = '.'
   let result.corr_delim = '.'
 
@@ -1128,17 +1117,10 @@ function! s:parser_delim_unmatched.get_matching() dict abort " {{{1
   let tries = 0
   let misses = []
   while 1
-    try
-      let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
-            \ self.gms_flags,
-            \ 'index(misses, [line("."), col(".")]) >= 0',
-            \ get(self, 'gms_lastline'), s:get_timeout())
-    catch /E118/
-      let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
-            \ self.gms_flags,
-            \ 'index(misses, [line("."), col(".")]) >= 0',
-            \ self.gms_stopline)
-    endtry
+    let [lnum, cnum] = searchpairpos(self.re.open, '', self.re.close,
+          \ self.gms_flags,
+          \ 'index(misses, [line("."), col(".")]) >= 0',
+          \ get(self, 'gms_lastline'), s:get_timeout())
     let match = matchstr(getline(lnum), '^' . self.re.corr, cnum-1)
     if lnum == 0 | break | endif
 
@@ -1179,9 +1161,6 @@ function! s:parser_delim.parse(ctx, ...) dict abort " {{{1
         \ a:ctx.match =~# g:vimtex#delim#re.delim_all.open ? 'open' : 'close'
   let result.is_open = result.side ==# 'open'
   let result.gms_flags = result.is_open ? 'nW' : 'bnW'
-  let result.gms_stopline = result.is_open
-        \ ? line('.') + g:vimtex_delim_stopline
-        \ : max([1, line('.') - g:vimtex_delim_stopline])
 
   " Find corresponding delimiter and the regexps
   if a:ctx.match =~# '^' . g:vimtex#delim#re.mods.both
@@ -1225,26 +1204,15 @@ endfunction
 
 " }}}1
 function! s:parser_delim.get_matching() dict abort " {{{1
-  try
-    let [lnum, cnum] = searchpairpos(
-          \ self.re.open,
-          \ '',
-          \ self.re.close,
-          \ self.gms_flags,
-          \ self.skip,
-          \ get(self, 'gms_lastline'),
-          \ s:get_timeout()
-          \)
-  catch /E118/
-    let [lnum, cnum] = searchpairpos(
-          \ self.re.open,
-          \ '',
-          \ self.re.close,
-          \ self.gms_flags,
-          \ self.skip,
-          \ self.gms_stopline
-          \)
-  endtry
+  let [lnum, cnum] = searchpairpos(
+        \ self.re.open,
+        \ '',
+        \ self.re.close,
+        \ self.gms_flags,
+        \ self.skip,
+        \ get(self, 'gms_lastline'),
+        \ s:get_timeout()
+        \)
 
   let match = matchstr(getline(lnum), '^' . self.re.corr, cnum-1)
   return [match, lnum, cnum]
