@@ -318,7 +318,7 @@ endfunction
 
 " }}}1
 function! s:parse_tail(item, line) abort " {{{1
-  let a:item.level += s:count(a:line, '{') - s:count(a:line, '}')
+  let a:item.level += count(a:line, '{') - count(a:line, '}')
   if a:item.level > 0
     let a:item.body .= a:line
   else
@@ -448,19 +448,6 @@ function! s:get_tag_value_concat(body, head, strings, pre_value) abort " {{{1
   endif
 
   return [a:pre_value . l:value, matchend(a:body, '^,\s*', l:head)]
-endfunction
-
-" }}}1
-
-function! s:count(container, item) abort " {{{1
-  " Necessary because in old Vim versions, count() does not work for strings
-  try
-    let l:count = count(a:container, a:item)
-  catch /E712/
-    let l:count = count(split(a:container, '\zs'), a:item)
-  endtry
-
-  return l:count
 endfunction
 
 " }}}1

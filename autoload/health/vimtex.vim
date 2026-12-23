@@ -10,10 +10,11 @@ function! health#vimtex#check() abort
 endfunction
 
 function! s:check_general() abort " {{{1
-  if !has('nvim') || v:version < 800
-    call v:lua.vim.health.warn('VimTeX works best with Vim 8 or neovim')
+  if has('nvim-0.12.4')
+    call v:lua.vim.health.ok('Neovim version is supported')
   else
-    call v:lua.vim.health.ok('Vim version should have full support!')
+    call v:lua.vim.health.error('VimTeX requires Neovim 0.12.4 or later',
+          \ 'Please update Neovim! See also :h vimtex_version_check')
   endif
 
   if !executable('bibtex')

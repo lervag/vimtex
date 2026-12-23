@@ -36,8 +36,8 @@ function! vimtex#fold#bib#level(lnum) abort " {{{1
 
   " Check if we're at fold start
   let l:text = join(getline(l:firstline, a:lnum))
-  let l:count_open = s:count(l:text, '{')
-  let l:braces_balanced = l:count_open == s:count(l:text, '}')
+  let l:count_open = count(l:text, '{')
+  let l:braces_balanced = l:count_open == count(l:text, '}')
   if l:firstline == a:lnum
     return l:count_open > 0 && l:braces_balanced ? 0 : '>1'
   endif
@@ -93,18 +93,6 @@ function! s:get_max_key_width() " {{{1
         \ + strdisplaywidth(get(e, 'key', ''))})
 
   return max(l:entries)
-endfunction
-
-" }}}1
-function! s:count(container, item) abort " {{{1
-  " Necessary because in old Vim versions, count() does not work for strings
-  try
-    let l:count = count(a:container, a:item)
-  catch /E712/
-    let l:count = count(split(a:container, '\zs'), a:item)
-  endtry
-
-  return l:count
 endfunction
 
 " }}}1

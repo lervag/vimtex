@@ -147,9 +147,7 @@ function! vimtex#ui#get_winwidth() abort
     let l:signwidth = 2*split(&signcolumn, ':')[1]
   elseif &signcolumn ==# 'auto'
     let l:signlist = split(execute(
-          \ printf('sign place %s buffer=%d',
-          \   has('nvim-0.4.2') || has('patch-8.1.614') ? 'group=*' : '',
-          \   bufnr())), "\n")
+          \ printf('sign place group=* buffer=%d', bufnr())), "\n")
     let l:signwidth = len(l:signlist) > 2 ? 2 : 0
   elseif &signcolumn =~# 'auto'
     " Get number of signs on each line that has a sign

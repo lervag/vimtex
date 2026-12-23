@@ -22,13 +22,6 @@ function! vimtex#matchparen#disable() abort " {{{1
 endfunction
 
 " }}}1
-function! vimtex#matchparen#popup_check(...) abort " {{{1
-  if pumvisible()
-    call s:matchparen.highlight()
-  endif
-endfunction
-
-" }}}1
 
 let s:matchparen = {}
 
@@ -42,12 +35,7 @@ function! s:matchparen.enable() abort dict " {{{1
     autocmd BufLeave     <buffer> call s:matchparen.clear()
     autocmd WinLeave     <buffer> call s:matchparen.clear()
     autocmd WinEnter     <buffer> call s:matchparen.highlight()
-    try
-      autocmd TextChangedP <buffer> call s:matchparen.highlight()
-    catch /E216/
-      silent! let self.timer =
-            \ timer_start(50, 'vimtex#matchparen#popup_check', {'repeat' : -1})
-    endtry
+    autocmd TextChangedP <buffer> call s:matchparen.highlight()
   augroup END
 
   call self.highlight()
@@ -59,7 +47,6 @@ endfunction
 function! s:matchparen.disable() abort dict " {{{1
   call self.clear()
   execute 'autocmd! vimtex_matchparen' . bufnr('%')
-  silent! call timer_stop(self.timer)
 endfunction
 
 " }}}1
