@@ -106,6 +106,24 @@ function! vimtex#util#materialize_property(dict, name, ...) abort " {{{1
 endfunction
 
 " }}}1
+function! vimtex#util#open(url) abort " {{{1
+  " Open the URL with the system default handler. The builtin openers take
+  " care of quoting and of the differences between systems.
+  if has('nvim')
+    let l:err = luaeval('select(2, vim.ui.open(_A))', a:url)
+    if l:err isnot v:null
+      call vimtex#log#error('Could not open URL: ' .. a:url, l:err)
+    endif
+  else
+    try
+      call dist#vim9#Open(a:url)
+    catch
+      call vimtex#log#error('Could not open URL: ' .. a:url, v:exception)
+    endtry
+  endif
+endfunction
+
+" }}}1
 function! vimtex#util#shellescape(cmd) abort " {{{1
   "
   " Path used in "cmd" only needs to be enclosed by double quotes.
@@ -453,23 +471,16 @@ endfunction
 function! vimtex#util#url_encode(str) abort " {{{1
   " This code is based on Tip Pope's vim-unimpaired:
   " https://github.com/tpope/vim-unimpaired
+  "
+  " Note: Converting from latin1 turns each byte of the UTF-8 string into
+  "       a character whose code point equals the byte value. Thus char2nr()
+  "       gives the bytes that must be percent-encoded.
   return substitute(
         \ iconv(a:str, 'latin1', 'utf-8'),
         \ '[^A-Za-z0-9_.~-]',
         \ '\="%".printf("%02X",char2nr(submatch(0)))',
         \ 'g'
         \)
-endfunction
-
-" }}}1
-function! vimtex#util#www(url) abort " {{{1
-  let l:cmd = get(#{
-        \ linux: 'xdg-open',
-        \ mac: 'open',
-        \ win: 'start',
-        \}, vimtex#util#get_os())
-
-  call vimtex#jobs#start(l:cmd .. ' ' .. a:url)
 endfunction
 
 " }}}1

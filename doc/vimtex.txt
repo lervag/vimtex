@@ -7019,7 +7019,7 @@ Note: This reference is currently a work in progress!
       let l:key = vimtex#cite#get_key()
       if empty(l:key) | return | endif
 
-      call vimtex#util#www('x-bdsk://' .. vimtex#util#url_encode(l:key))
+      call vimtex#util#open('x-bdsk://' .. vimtex#util#url_encode(l:key))
     endfunction
 
 *vimtex#compiler#callback*

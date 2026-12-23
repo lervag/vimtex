@@ -156,27 +156,27 @@ endfunction
 " }}}1
 function! s:actions.open_arxiv() abort dict " {{{1
   let l:id = matchstr(self.entry.eprint, '\v^(arXiv:)?\zs.*')
-  call vimtex#util#www('https://arxiv.org/abs/' .. l:id)
+  call vimtex#util#open('https://arxiv.org/abs/' .. l:id)
 endfunction
 
 " }}}1
 function! s:actions.open_doi() abort dict " {{{1
-  call vimtex#util#www('http://dx.doi.org/' .. self.entry.doi)
+  call vimtex#util#open('http://dx.doi.org/' .. self.entry.doi)
 endfunction
 
 " }}}1
 function! s:actions.open_url() abort dict " {{{1
-  call vimtex#util#www(self.entry.url)
+  call vimtex#util#open(self.entry.url)
 endfunction
 
 " }}}1
 function! s:actions.open_zotero() abort dict " {{{1
-  call vimtex#util#www('zotero://select/items/bbt:' .. self.entry.key)
+  call vimtex#util#open('zotero://select/items/bbt:' .. self.entry.key)
 endfunction
 
 " }}}1
 function! s:actions.open_bdsk() abort dict " {{{1
-  call vimtex#util#www('x-bdsk://' .. vimtex#util#url_encode(self.entry.key))
+  call vimtex#util#open('x-bdsk://' .. vimtex#util#url_encode(self.entry.key))
 endfunction
 
 " }}}1
