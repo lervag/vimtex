@@ -47,6 +47,9 @@ function! s:compiler_start(super, ...) abort dict " {{{1
     autocmd! * <buffer>
     autocmd CursorMoved <buffer> call b:vimtex.compiler.texpresso_synctex_forward()
     autocmd ColorScheme <buffer> call b:vimtex.compiler.texpresso_theme()
+
+    " The new text is not reported as a change when the buffer is reloaded, so
+    " the full text must be sent. In Neovim, :edit also removes the listener.
     autocmd BufReadPost <buffer> call b:vimtex.compiler.texpresso_reattach()
   augroup END
 
@@ -87,7 +90,6 @@ endfunction
 " }}}1
 
 function! s:compiler.texpresso_reattach() abort dict " {{{1
-  " The listener may be lost when the buffer is reloaded, e.g. with :edit!
   call self.texpresso_detach()
   call self.texpresso_attach()
   call self.texpresso_reload()
