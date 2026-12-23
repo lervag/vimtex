@@ -253,8 +253,9 @@ function! s:indent_delims(line, lnum, prev_line, prev_lnum) abort " {{{1
     return s:sw*(vimtex#util#count(a:prev_line, s:re_open)
           \ - vimtex#util#count(a:prev_line, s:re_close))
   else
-    return s:sw*(vimtex#util#count_open(a:prev_line, s:re_open, s:re_close)
-          \      - vimtex#util#count_close(a:line, s:re_open, s:re_close))
+    return s:sw*(
+          \   vimtex#util#count_unmatched(a:prev_line, s:re_open, s:re_close)[0]
+          \ - vimtex#util#count_unmatched(a:line, s:re_open, s:re_close)[1])
   endif
 endfunction
 
@@ -271,6 +272,10 @@ if s:re_opt.include_modified_math
   let s:re_close .= (empty(s:re_close) ? '' : '\|') . g:vimtex#delim#re.delim_math_mod.close
 endif
 let s:re_delim_trivial = empty(s:re_open) || empty(s:re_close)
+
+" Optimize: The old regex engine is much faster for these patterns
+let s:re_open = '\%#=1' . s:re_open
+let s:re_close = '\%#=1' . s:re_close
 
 " }}}1
 function! s:indent_conditionals(line, lnum, prev_line, prev_lnum) abort " {{{1

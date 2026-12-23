@@ -12,60 +12,37 @@ endfunction
 function! vimtex#util#count(line, pattern) abort " {{{1
   if empty(a:pattern) | return 0 | endif
 
-  let l:count = 1
-  while match(a:line, a:pattern, 0, l:count) >= 0
-    let l:count += 1
-  endwhile
-
-  return l:count - 1
+  return len(matchstrlist([a:line], a:pattern))
 endfunction
 
 " }}}1
-function! vimtex#util#count_open(line, re_open, re_close) abort " {{{1
-  " Counts the number of unclosed opening patterns in the given line.
-  let l:i = match(a:line, a:re_open)
-  if l:i < 0 | return 0 | endif
+function! vimtex#util#count_unmatched(line, re_open, re_close) abort " {{{1
+  " Scan the delimiters in the given line in order and return the number of
+  " unclosed opening and unopened closing delimiters as [open, close].
+  let l:opens = matchstrlist([a:line], a:re_open)
+  let l:closes = matchstrlist([a:line], a:re_close)
+  if empty(l:opens) || empty(l:closes)
+    return [len(l:opens), len(l:closes)]
+  endif
 
-  let l:sum = 0
-  let l:imin_last = l:i
-  while l:i >= 0
-    let l:sum += 1
-    let l:i += len(matchstr(a:line, a:re_open, l:i))
-    let l:i = match(a:line, a:re_open, l:i)
-  endwhile
+  let l:delims = sort(
+        \ map(l:opens, {_, m -> [m.byteidx, 1]})
+        \ + map(l:closes, {_, m -> [m.byteidx, -1]}),
+        \ {a, b -> a[0] - b[0]})
 
-  let l:i = match(a:line, a:re_close, l:imin_last)
-  while l:i >= 0
-    let l:sum -= 1
-    let l:i += len(matchstr(a:line, a:re_close, l:i))
-    let l:i = match(a:line, a:re_close, l:i)
-  endwhile
+  let l:open = 0
+  let l:close = 0
+  for [l:_, l:step] in l:delims
+    if l:step > 0
+      let l:open += 1
+    elseif l:open > 0
+      let l:open -= 1
+    else
+      let l:close += 1
+    endif
+  endfor
 
-  return max([l:sum, 0])
-endfunction
-
-" }}}1
-function! vimtex#util#count_close(line, re_open, re_close) abort " {{{1
-  " Counts the number of unopened closing patterns in the given line.
-  let l:i = match(a:line, a:re_close)
-  if l:i < 0 | return 0 | endif
-
-  let l:sum = 0
-  while l:i >= 0
-    let l:sum += 1
-    let l:imax_first = l:i
-    let l:i += len(matchstr(a:line, a:re_close, l:i))
-    let l:i = match(a:line, a:re_close, l:i)
-  endwhile
-
-  let l:i = match(a:line, a:re_open)
-  while l:i >= 0 && l:i < l:imax_first
-    let l:sum -= 1
-    let l:i += len(matchstr(a:line, a:re_open, l:i))
-    let l:i = match(a:line, a:re_open, l:i)
-  endwhile
-
-  return max([l:sum, 0])
+  return [l:open, l:close]
 endfunction
 
 " }}}1
