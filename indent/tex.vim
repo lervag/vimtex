@@ -100,11 +100,23 @@ let s:re_comment = '\s*' . g:vimtex#re#comment
 
 " }}}1
 function! s:in_verbatim(lnum) abort " {{{1
-  let l:synstack = vimtex#syntax#stack(a:lnum, col([a:lnum, '$']) - 2)
+  " Optimize: The syntax lookup is slow and the result for a line is needed
+  "           both when indenting it and when indenting the next line. Thus we
+  "           remember the last result while the buffer is unchanged.
+  let l:key = [bufnr(), b:changedtick, a:lnum]
+  if l:key == s:verbatim_cache.key
+    return s:verbatim_cache.value
+  endif
 
-  return match(l:synstack, '\v^tex%(Lst|Verb|Markdown|Minted)Zone') >= 0
+  let l:synstack = vimtex#syntax#stack(a:lnum, col([a:lnum, '$']) - 2)
+  let l:value = match(l:synstack, '\v^tex%(Lst|Verb|Markdown|Minted)Zone') >= 0
         \ && match(l:synstack, '\v^tex%(Minted)?Env') < 0
+
+  let s:verbatim_cache = {'key': l:key, 'value': l:value}
+  return l:value
 endfunction
+
+let s:verbatim_cache = {'key': [], 'value': 0}
 
 " }}}1
 
