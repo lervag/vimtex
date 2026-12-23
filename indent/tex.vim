@@ -159,13 +159,14 @@ let s:re_align = '^[ \t\\]*' . s:re_amp
 
 " }}}1
 function! s:indent_amps.parse_context(lnum, line) abort dict " {{{1
+  let l:save_pos = getcurpos()
   let l:depth = 1
-  let l:lnum = prevnonblank(a:lnum - 1)
+  let l:lnum = s:prev_context_lnum(a:lnum)
 
   while l:lnum >= 1
     let l:line = s:clean_line(getline(l:lnum))
     if empty(l:line)
-      let l:lnum = prevnonblank(l:lnum - 1)
+      let l:lnum = s:prev_context_lnum(l:lnum)
       continue
     endif
 
@@ -196,13 +197,33 @@ function! s:indent_amps.parse_context(lnum, line) abort dict " {{{1
       endif
     endif
 
-    let l:lnum = prevnonblank(l:lnum - 1)
+    let l:lnum = s:prev_context_lnum(l:lnum)
   endwhile
+
+  call setpos('.', l:save_pos)
 endfunction
 
 let s:re_depth_beg = g:vimtex#re#not_bslash . '\\%(begin\s*\{|[|\w+\{\s*$)'
 let s:re_depth_end = g:vimtex#re#not_bslash . '\\end\s*\{\w+\*?}|^\s*%(}|\\])'
+let s:re_context = '\C\v'
+      \ .  '\\%(begin|end)'
+      \ . '|\\\[|^\s*%(\}|\\\])'
+      \ . '|\{\s*%(\%.*)?$'
+      \ . '|\&'
 
+function! s:prev_context_lnum(lnum) abort " {{{2
+  " Optimize: Only lines that match s:re_context may affect the context, so we
+  "           use search() to skip all other lines. This is much faster than
+  "           checking each line.
+  "
+  "           Note that s:re_context must match every line whose cleaned
+  "           version matches s:re_depth_beg, s:re_depth_end, or s:re_amp,
+  "           including where an opening brace precedes a comment.
+  call cursor(a:lnum, 1)
+  return search(s:re_context, 'bnW')
+endfunction
+
+" }}}2
 " }}}1
 
 function! s:indent_envs(line, prev_line) abort " {{{1
