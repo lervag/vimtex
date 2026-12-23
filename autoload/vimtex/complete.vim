@@ -329,7 +329,7 @@ function! s:completer_cmd.gather_candidates_from_glossary_keys() dict abort " {{
   call map(l:glskeys, {_, x -> substitute(x, '\n\s*', '', 'g')})
   call map(l:glskeys, 'vimtex#util#tex2tree(v:val)[2:6]')
 
-  let l:candidates = map(vimtex#util#flatten(l:glskeys), {_, x -> {
+  let l:candidates = map(flatten(l:glskeys), {_, x -> {
         \ 'word' : x[1:],
         \ 'mode' : '.',
         \ 'kind' : '[cmd: glossaries]',

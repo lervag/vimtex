@@ -46,22 +46,6 @@ function! vimtex#util#count_unmatched(line, re_open, re_close) abort " {{{1
 endfunction
 
 " }}}1
-function! vimtex#util#flatten(list) abort " {{{1
-  let l:result = []
-
-  for l:element in a:list
-    if type(l:element) == v:t_list
-      call extend(l:result, vimtex#util#flatten(l:element))
-    else
-      call add(l:result, l:element)
-    endif
-    unlet l:element
-  endfor
-
-  return l:result
-endfunction
-
-" }}}1
 function! vimtex#util#get_os() abort " {{{1
   if vimtex#util#is_win()
     return 'win'
