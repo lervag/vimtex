@@ -160,7 +160,7 @@ let s:re_align = '^[ \t\\]*' . s:re_amp
 " }}}1
 function! s:indent_amps.parse_context(lnum, line) abort dict " {{{1
   let l:save_pos = getcurpos()
-  let l:depth = 1
+  let l:closers = []
   let l:lnum = s:prev_context_lnum(a:lnum)
 
   while l:lnum >= 1
@@ -170,21 +170,15 @@ function! s:indent_amps.parse_context(lnum, line) abort dict " {{{1
       continue
     endif
 
-    if l:line =~# s:re_depth_end
-      let l:depth += 1
+    if s:parse_groups(l:line, l:closers)
+      let self.init_lnum = l:lnum
+      let self.init_line = l:line
+      let self.init_ind = indent(l:lnum)
+      break
     endif
 
-    if l:line =~# s:re_depth_beg
-      let l:depth -= 1
-      if l:depth == 0
-        let self.init_lnum = l:lnum
-        let self.init_line = l:line
-        let self.init_ind = indent(l:lnum)
-        break
-      endif
-    endif
-
-    if l:depth == 1 && l:line =~# s:re_amp
+    " Ampersands are only relevant outside of structural groups
+    if index(l:closers, 's') < 0 && l:line =~# s:re_amp
       if self.amp_ind < 0
         let self.amp_ind = strdisplaywidth(
               \ strpart(l:line, 0, match(l:line, s:re_amp)))
@@ -203,24 +197,50 @@ function! s:indent_amps.parse_context(lnum, line) abort dict " {{{1
   call setpos('.', l:save_pos)
 endfunction
 
-let s:re_depth_beg = g:vimtex#re#not_bslash . '\\%(begin\s*\{|[|\w+\{\s*$)'
-let s:re_depth_end = g:vimtex#re#not_bslash . '\\end\s*\{\w+\*?}|^\s*%(}|\\])'
-let s:re_context = '\C\v'
-      \ .  '\\%(begin|end)'
-      \ . '|\\\[|^\s*%(\}|\\\])'
-      \ . '|\{\s*%(\%.*)?$'
-      \ . '|\&'
+let s:re_context = '\v[{}&]|\\[[\]]'
+let s:re_group = '\%#=1' . g:vimtex#re#not_bslash
+      \ . '%(\\%(begin|end)\s*\{[^}]*\}|\\[[\]]|[{}])'
 
 function! s:prev_context_lnum(lnum) abort " {{{2
   " Optimize: Only lines that match s:re_context may affect the context, so we
   "           use search() to skip all other lines. This is much faster than
   "           checking each line.
   "
-  "           Note that s:re_context must match every line whose cleaned
-  "           version matches s:re_depth_beg, s:re_depth_end, or s:re_amp,
-  "           including where an opening brace precedes a comment.
+  "           Note that s:re_context must match every line that may affect
+  "           s:parse_groups() or contain an ampersand. Since every brace
+  "           matters for the group parsing, this means every line with
+  "           a brace, \[, \], or &.
   call cursor(a:lnum, 1)
   return search(s:re_context, 'bnW')
+endfunction
+
+" }}}2
+function! s:parse_groups(line, closers) abort " {{{2
+  " Parse the groups of the line from right to left. Closing delimiters are
+  " added to a:closers, which is shared between the lines of a backward scan,
+  " and opening delimiters remove their closing counterpart. A closing brace
+  " is structural ('s') if it starts the line and transparent ('t') otherwise,
+  " e.g. the end of a multi-line macro argument; \end{...} and \] are always
+  " structural.
+  "
+  " Returns true if the line opens the group that contains the current line,
+  " i.e. if it has an unmatched \begin{...}, \[, or opening brace at the end
+  " of the line.
+  let l:first = match(a:line, '\S')
+  for l:token in reverse(matchstrlist([a:line], s:re_group))
+    if l:token.text ==# '}'
+      call add(a:closers, l:token.byteidx == l:first ? 's' : 't')
+    elseif l:token.text =~# '^\\\%(end\|]\)'
+      call add(a:closers, 's')
+    elseif !empty(a:closers)
+      call remove(a:closers, -1)
+    elseif l:token.text !=# '{'
+          \ || strpart(a:line, l:token.byteidx + 1) =~# '^\s*$'
+      return v:true
+    endif
+  endfor
+
+  return v:false
 endfunction
 
 " }}}2
