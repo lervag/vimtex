@@ -396,34 +396,39 @@ let s:tex2unicode_list = map([
 
 " }}}1
 function! vimtex#util#tex2tree(str) abort " {{{1
-  let tree = []
-  let i1 = 0
-  let i2 = -1
-  let depth = 0
-  while i2 < len(a:str)
-    let i2 = match(a:str, '[{}]', i2 + 1)
-    if i2 < 0
-      let i2 = len(a:str)
-    endif
-    if i2 >= len(a:str) || a:str[i2] ==# '{'
-      if depth == 0
-        let item = substitute(strpart(a:str, i1, i2 - i1),
-              \ '^\s*\|\s*$', '', 'g')
-        if !empty(item)
-          call add(tree, item)
-        endif
-        let i1 = i2 + 1
-      endif
-      let depth += 1
+  " Convert a string with TeX groups to a tree, e.g.
+  "
+  "   'a {b {c}} d'  ->  ['a', ['b', ['c']], 'd']
+  "
+  " If the braces are not balanced, then everything from the start of the
+  " unbalanced part is ignored.
+  let l:tree = []
+  let l:stack = [l:tree]
+  let l:text = ''
+
+  for l:token in split(substitute(a:str, '[{}]', "\x01&\x01", 'g'), "\x01")
+    if l:token ==# '}'
+      if len(l:stack) == 1 | return l:tree | endif
+      if !empty(l:text) | call add(l:stack[-1], l:text) | endif
+      call remove(l:stack, -1)
+      let l:text = ''
+    elseif l:token ==# '{'
+      if !empty(l:text) | call add(l:stack[-1], l:text) | endif
+      call add(l:stack, [])
+      call add(l:stack[-2], l:stack[-1])
+      let l:text = ''
     else
-      let depth -= 1
-      if depth == 0
-        call add(tree, vimtex#util#tex2tree(strpart(a:str, i1, i2 - i1)))
-        let i1 = i2 + 1
-      endif
+      let l:text = trim(l:token)
     endif
-  endwhile
-  return tree
+  endfor
+
+  if len(l:stack) > 1
+    call remove(l:tree, -1)
+  elseif !empty(l:text)
+    call add(l:tree, l:text)
+  endif
+
+  return l:tree
 endfunction
 
 " }}}1

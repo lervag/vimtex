@@ -26,6 +26,8 @@ function M.attach()
       local msg = vim.json.encode { "change-lines", path, first, count, lines }
       vim.api.nvim_chan_send(compiler.job, msg .. "\n")
     end,
+    -- Without this, :checktime removes the listener after BufReadPost.
+    on_reload = function() end,
   })
   return function()
     stopped = true

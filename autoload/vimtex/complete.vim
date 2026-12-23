@@ -115,6 +115,7 @@ endfunction
 
 function! s:completer_bib.gather_candidates() dict abort " {{{2
   let l:entries = []
+  let l:formats = s:bib_parse_formats()
 
   let l:cache = vimtex#cache#open('bibcomplete', {
         \ 'local': 1,
@@ -135,7 +136,7 @@ function! s:completer_bib.gather_candidates() dict abort " {{{2
       let l:current.ftime = l:ftime
       let l:current.result = map(
             \ vimtex#parser#bib(l:file),
-            \ {_, x -> s:bib_to_candidate(x)})
+            \ {_, x -> s:bib_to_candidate(x, l:formats)})
       let l:cache.modified = 1
     endif
     let l:entries += l:current.result
@@ -167,7 +168,7 @@ function! s:completer_bib.gather_candidates() dict abort " {{{2
                   \ 'author': '',
                   \ 'year': '',
                   \ 'title': l:matches[2],
-                  \ }))
+                  \ }, l:formats))
           endif
         endfor
       endif
@@ -184,48 +185,46 @@ endfunction
 
 " }}}2
 
-function! s:bib_to_candidate(entry) abort " {{{2
-  let l:auth = substitute(get(a:entry, 'author', 'Unknown'), '\~', ' ', 'g')
+function! s:bib_to_candidate(entry, formats) abort " {{{2
+  let l:auth = tr(get(a:entry, 'author', 'Unknown'), '~', ' ')
 
-  let l:substitutes = {
+  let l:values = {
         \ '@author_all' : g:vimtex_complete_bib.auth_len > 0
         \     ? strcharpart(l:auth, 0, g:vimtex_complete_bib.auth_len)
         \     : l:auth,
-        \ '@author_short' : substitute(l:auth, ',.*\ze', ' et al.', ''),
+        \ '@author_short' : substitute(l:auth, ',.*', ' et al.', ''),
         \ '@key' : a:entry['key'],
         \ '@title' : get(a:entry, 'title', 'No title'),
         \ '@type' : empty(a:entry['type']) ? '-' : a:entry['type'],
         \ '@year' : get(a:entry, 'year', get(a:entry, 'date', '?')),
         \}
 
-  let l:cand = {'word': a:entry['key']}
-
-  " Create match and menu strings
-  let l:cand.mstr = copy(g:vimtex_complete_bib.match_str_fmt)
-  let l:cand.menu = copy(g:vimtex_complete_bib.menu_fmt)
-  let l:cand.info = copy(g:vimtex_complete_bib.info_fmt)
-  for [l:key, l:val] in items(l:substitutes)
-    let l:val = escape(l:val, '&')
-    let l:cand.mstr = substitute(l:cand.mstr, l:key, l:val, '')
-    let l:cand.menu = substitute(l:cand.menu, l:key, l:val, '')
-    let l:cand.info = substitute(l:cand.info, l:key, l:val, '')
+  let l:cand = {'word': a:entry['key'], 'mstr': ''}
+  for [l:key, l:parts] in a:formats
+    let l:cand[l:key] = join(
+          \ map(copy(l:parts), {_, x -> get(l:values, x, x)}), '')
   endfor
-  if empty(l:cand.menu)
-    unlet l:cand.menu
-  endif
-  if empty(l:cand.info)
-    unlet l:cand.info
-  endif
-
-  " Create abbreviation string (if necessary)
-  if !empty(g:vimtex_complete_bib.abbr_fmt)
-    let l:cand.abbr = copy(g:vimtex_complete_bib.abbr_fmt)
-    for [l:key, l:val] in items(l:substitutes)
-      let l:cand.abbr = substitute(l:cand.abbr, l:key, escape(l:val, '&'), '')
-    endfor
-  endif
 
   return l:cand
+endfunction
+
+function! s:bib_parse_formats() abort " {{{2
+  " Split the format strings into parts that are either plain text or one of the
+  " keys, e.g. '@key (@year)' -> ['@key', ' (', '@year', ')']
+  let l:re = '\v\C\@%(author_all|author_short|key|title|type|year)'
+
+  let l:formats = [
+        \ ['mstr', g:vimtex_complete_bib.match_str_fmt],
+        \ ['menu', g:vimtex_complete_bib.menu_fmt],
+        \ ['info', g:vimtex_complete_bib.info_fmt],
+        \ ['abbr', g:vimtex_complete_bib.abbr_fmt],
+        \]
+  call filter(l:formats, {_, x -> !empty(x[1])})
+
+  return map(l:formats, {_, x -> [
+        \ x[0],
+        \ split(substitute(x[1], l:re, "\x01&\x01", 'g'), "\x01")
+        \]})
 endfunction
 
 " }}}2
@@ -723,7 +722,15 @@ function! s:get_packages() abort " {{{1
 
   call vimtex#paths#popd()
 
+  call vimtex#kpsewhich#prefetch(
+        \ map(copy(l:missing), {_, x -> s:package_to_filename(x)}))
+
   return l:packages + l:missing
+endfunction
+
+" }}}1
+function! s:package_to_filename(pkg) abort " {{{1
+  return a:pkg =~# '^class-' ? a:pkg[6:] . '.cls' : a:pkg . '.sty'
 endfunction
 
 " }}}1
@@ -745,9 +752,7 @@ function! s:load_from_package(pkg, type) abort " {{{1
       let l:current.candidates = {'cmd': [], 'env': []}
     endif
 
-    let l:filename = a:pkg =~# '^class-'
-          \ ? vimtex#kpsewhich#find(a:pkg[6:] . '.cls')
-          \ : vimtex#kpsewhich#find(a:pkg . '.sty')
+    let l:filename = vimtex#kpsewhich#find(s:package_to_filename(a:pkg))
 
     let l:ftime = getftime(l:filename)
     if l:ftime > get(l:current, 'ftime', -1)

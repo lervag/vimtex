@@ -180,7 +180,7 @@ function! vimtex#ui#nvim#popup(cfg) abort
   " Create and fill the buffer
   let l:bufnr = nvim_create_buf(v:false, v:true)
   call nvim_buf_set_lines(l:bufnr, 0, -1, v:false, l:content)
-  call nvim_buf_set_option(l:bufnr, 'buftype', 'nofile')
+  call nvim_set_option_value('buftype', 'nofile', {'buf': l:bufnr})
 
   " Create popup window
   let l:winopts = #{

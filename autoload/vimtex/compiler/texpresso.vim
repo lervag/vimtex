@@ -47,15 +47,13 @@ function! s:compiler_start(super, ...) abort dict " {{{1
     autocmd! * <buffer>
     autocmd CursorMoved <buffer> call b:vimtex.compiler.texpresso_synctex_forward()
     autocmd ColorScheme <buffer> call b:vimtex.compiler.texpresso_theme()
+
+    " The new text is not reported as a change when the buffer is reloaded, so
+    " the full text must be sent. In Neovim, :edit also removes the listener.
+    autocmd BufReadPost <buffer> call b:vimtex.compiler.texpresso_reattach()
   augroup END
 
-  if has('nvim')
-    let self.nvim_detach = luaeval(
-          \ "require('vimtex.compiler.texpresso').attach()")
-  else
-    let self.listener_id = listener_add(function(self.texpresso_listener, [], self))
-  endif
-
+  call self.texpresso_attach()
   call self.texpresso_theme()
   call self.texpresso_reload()
 endfunction
@@ -64,6 +62,23 @@ endfunction
 function! s:compiler_stop(super, ...) abort dict " {{{1
   call call(a:super, a:000, self)
 
+  call self.texpresso_detach()
+
+  autocmd! vimtex_compiler_texpresso * <buffer>
+endfunction
+" }}}1
+
+function! s:compiler.texpresso_attach() abort dict " {{{1
+  if has('nvim')
+    let self.nvim_detach = luaeval(
+          \ "require('vimtex.compiler.texpresso').attach()")
+  else
+    let self.listener_id = listener_add(function(self.texpresso_listener, [], self))
+  endif
+endfunction
+" }}}1
+
+function! s:compiler.texpresso_detach() abort dict " {{{1
   if has('nvim') && has_key(self, 'nvim_detach')
     call self.nvim_detach()
     unlet self.nvim_detach
@@ -71,8 +86,13 @@ function! s:compiler_stop(super, ...) abort dict " {{{1
     call listener_remove(self.listener_id)
     unlet self.listener_id
   endif
+endfunction
+" }}}1
 
-  autocmd! vimtex_compiler_texpresso * <buffer>
+function! s:compiler.texpresso_reattach() abort dict " {{{1
+  call self.texpresso_detach()
+  call self.texpresso_attach()
+  call self.texpresso_reload()
 endfunction
 " }}}1
 

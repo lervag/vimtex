@@ -44,4 +44,26 @@ let s:lines_expected = [
       \]
 call assert_equal(s:lines_expected, s:lines)
 
+" Check file names and line numbers, also when the lines are cached
+for s:_ in range(2)
+  let s:parsed = vimtex#parser#tex#parse('test_nested_include.tex', {})
+  call assert_equal(s:lines_expected, map(copy(s:parsed), 'v:val[2]'))
+  for [s:file, s:lnum, s:line] in s:parsed
+    call assert_equal(readfile(s:file)[s:lnum - 1], s:line)
+  endfor
+endfor
+
+" Parsing should not depend on 'ignorecase'
+set ignorecase
+let s:file = tempname()
+call writefile(['\INPUT{test_nested_include/more}', 'text'], s:file)
+call assert_equal(
+      \ [[s:file, 1, '\INPUT{test_nested_include/more}'], [s:file, 2, 'text']],
+      \ vimtex#parser#tex#parse(s:file, {}))
+
+" Missing and empty files
+call writefile([], s:file . '2')
+call assert_equal([], vimtex#parser#tex#parse(s:file . '2', {}))
+call assert_equal([], vimtex#parser#tex#parse(s:file . '3', {}))
+
 call vimtex#test#finished()

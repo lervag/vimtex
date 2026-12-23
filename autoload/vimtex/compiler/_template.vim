@@ -531,11 +531,10 @@ endfunction
 
 " }}}1
 function! s:callback_nvim_output(compiler, id, data, event) abort " {{{1
-  " Filter out unwanted newlines
-  let l:data = split(substitute(join(a:data, 'QQ'), '^QQ\|QQ$', '', ''), 'QQ')
-
-  if !empty(l:data) && filewritable(a:compiler.output)
-    call writefile(l:data, a:compiler.output, 'a')
+  " Note: The first and last items may be partial lines (:help channel-lines).
+  "       With the binary flag, these are written without an extra newline.
+  if filewritable(a:compiler.output)
+    call writefile(a:data, a:compiler.output, 'ab')
   endif
 
   call s:check_callback(

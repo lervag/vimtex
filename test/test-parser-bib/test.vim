@@ -40,6 +40,13 @@ if has('nvim')
   endfor
 endif
 
+" An unclosed quote must not prevent parsing of the other entries
+for s:backend in filter(copy(s:backends), 'v:val !=# "bibtex"')
+  let s:parsed = TestBackend('test-unclosed.bib', s:backend)
+  call assert_equal(['good', 'bad', 'last'], map(copy(s:parsed), 'v:val.key'),
+        \ "Failed for backend: " . s:backend)
+endfor
+
 let s:bib = vimtex#kpsewhich#find('biblatex-examples.bib')
 if !empty(s:bib) && filereadable(s:bib)
   for s:backend in s:backends

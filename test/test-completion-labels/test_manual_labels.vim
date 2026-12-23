@@ -7,13 +7,23 @@ nnoremap q :qall!<cr>
 let g:vimtex_cache_root = '.'
 let g:vimtex_cache_persistent = 0
 
+" Parsing should not depend on this option
+set ignorecase
+
 silent edit test_manual_labels.tex
 
 if empty($INMAKE) | finish | endif
 
 " Test that manual parsing finds all labels
 let s:manual_labels = vimtex#parser#auxiliary#labels_manual()
-call assert_equal(4, len(s:manual_labels))
+call assert_equal([
+      \ 'sec:intro',
+      \ 'eq:simple',
+      \ 'eq:complex',
+      \ 'eq:orphan',
+      \ 'one',
+      \ 'two',
+      \], map(copy(s:manual_labels), 'v:val.word'))
 
 " Test that specific labels are found
 let s:label_names = map(copy(s:manual_labels), 'v:val.word')
