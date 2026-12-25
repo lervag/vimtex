@@ -47,7 +47,7 @@ jobs:
             libextutils-libbuilder-perl
 
       - name: Set up mise
-        uses: jdx/mise-action@v5.5.0
+        uses: jdx/mise-action@v5.6.0
         with:
           tool_versions: |
             neovim 0.12.4
