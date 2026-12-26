@@ -7,6 +7,7 @@ export INMAKE
 
 test: | targets.vim
 	@$(MYVIM) -u test.vim
+	@$(MYVIM) -u test-cmd-optional.vim
 	@diff test.ok test1.out
 	@diff test.ok test2.out
 	@rm test1.out test2.out
