@@ -30,7 +30,7 @@ endfunction
 
 " }}}1
 function! vimtex#text_obj#cmdtargets#next(args, opts, state) " {{{1
-  if targets#util#search('\\\%([^[[:space:]]\|\[[^]]*\]\)*{', 'W') > 0
+  if targets#util#search('\\\%(\S\|\[[^]]*\]\)*{', 'W') > 0
     return targets#target#withError('no target')
   endif
 
@@ -43,7 +43,7 @@ endfunction
 " }}}1
 function! vimtex#text_obj#cmdtargets#last(args, opts, state) " {{{1
   " Move to the last non-surrounding cmd
-  if targets#util#search('\\\S\+{\_.\{-}}', 'bWe') > 0
+  if targets#util#search('\\\%(\S\|\[[^]]*\]\)\+{\_.\{-}}', 'bWe') > 0
     return targets#target#withError('no target')
   endif
 
