@@ -1,8 +1,8 @@
 # Minimal Hugo config for the VimTeX docs site landing page.
-# baseURL is intentionally generic; CI overrides it with `hugo --baseURL ...`.
-# Internal links in the template are relative, so the site works both at
-# https://lervag.github.io/vimtex/ and at a custom domain root (e.g. vimtex.org).
-baseURL = "https://lervag.github.io/vimtex/"
+# CI overrides baseURL with `hugo --baseURL ...`. Internal links in the template
+# are relative, so the site also works under a subpath (e.g. a fork's
+# https://<user>.github.io/vimtex/).
+baseURL = "https://vimtex.org/"
 languageCode = "en-GB"
 title = "VimTeX"
 # Only the home page is needed; drop taxonomy/term/RSS noise (keep sitemap).
