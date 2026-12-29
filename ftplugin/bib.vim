@@ -22,4 +22,11 @@ if !(!get(g:, 'vimtex_version_check', 1)
   finish
 endif
 
+let b:undo_ftplugin = (exists('b:undo_ftplugin') ? b:undo_ftplugin . '|' : '')
+      \ . "call vimtex#undo_ftplugin('bib')"
+
+" The FileType event is also triggered when the filetype is set to the same
+" value, e.g. on :edit. VimTeX is then kept as is, see vimtex#undo_ftplugin().
+if exists('b:vimtex') | finish | endif
+
 call vimtex#init()

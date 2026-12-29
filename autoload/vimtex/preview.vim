@@ -43,6 +43,14 @@ function! vimtex#preview#enable() abort " {{{1
 endfunction
 
 " }}}1
+function! vimtex#preview#disable() abort " {{{1
+  " Note: The augroup exists only after the Lua module has been loaded
+  if exists('#vimtex_preview') && s:is_active()
+    call luaeval('require("vimtex.preview").disable()')
+  endif
+endfunction
+
+" }}}1
 function! vimtex#preview#clear_cache() abort " {{{1
   call luaeval('require("vimtex.preview").clear_cache()')
 endfunction

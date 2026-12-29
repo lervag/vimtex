@@ -18,6 +18,8 @@ set cpo&vim
 setlocal autoindent
 setlocal indentexpr=VimtexIndentBib()
 
+let b:undo_indent = 'setlocal autoindent< indentexpr<'
+
 function! VimtexIndentBib() abort " {{{1
   " Find first non-blank line above the current line
   let lnum = prevnonblank(v:lnum - 1)
