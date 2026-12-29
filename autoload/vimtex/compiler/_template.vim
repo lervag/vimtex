@@ -442,7 +442,7 @@ function! s:callback_exit(compiler, ch, msg) abort " {{{1
     "
     "   E565: Not allowed to change text or change window:       cclose
     "
-    " See https://github.com/lervag/vimtex/issues/2225
+    " See https://github.com/NvimTeX/vimtex/issues/2225
   endtry
 
   try

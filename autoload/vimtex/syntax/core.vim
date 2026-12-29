@@ -37,7 +37,7 @@ scriptencoding utf-8
 " Don't add it to the texClusterMath cluster, but to _texMathBackslash.
 " Read the comment before the definition of texClusterMath for details.
 "
-" For reference: https://github.com/lervag/vimtex/pull/3006
+" For reference: https://github.com/NvimTeX/vimtex/pull/3006
 
 
 function! vimtex#syntax#core#init_rules() abort " {{{1
@@ -471,7 +471,7 @@ function! vimtex#syntax#core#init_rules() abort " {{{1
   syntax match texComment "\%#=1^\s*%\s*!.*" contains=@NoSpell display
 
   " Do not check URLs and acronyms in comments
-  " Source: https://github.com/lervag/vimtex/issues/562
+  " Source: https://github.com/NvimTeX/vimtex/issues/562
   syntax match texCommentURL "\%#=1\w\+:\/\/[^[:space:]]\+"
         \ containedin=texComment contained contains=@NoSpell display
   syntax match texCommentAcronym "\%#=1\v<(\u|\d){3,}s?>"
@@ -540,7 +540,7 @@ function! vimtex#syntax#core#init_rules() abort " {{{1
 
   " Environments inside math zones
   " * This is used to restrict the whitespace between environment name and
-  "   the option group (see https://github.com/lervag/vimtex/issues/2043).
+  "   the option group (see https://github.com/NvimTeX/vimtex/issues/2043).
   syntax match texCmdEnvM "\%#=1\v\\%(begin|end)>" contained nextgroup=texEnvMArgName
   call vimtex#syntax#core#new_arg('texEnvMArgName', {
         \ 'contains': 'texComment,@NoSpell',

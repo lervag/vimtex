@@ -266,7 +266,7 @@ function! vimtex#compiler#start(...) abort " {{{1
 
   " We add a redraw here to clear messages (e.g. file written). This is useful
   " to avoid the "Press ENTER" prompt in some cases, see e.g.
-  " https://github.com/lervag/vimtex/issues/2149
+  " https://github.com/NvimTeX/vimtex/issues/2149
   redraw
 
   if b:vimtex.compiler.continuous

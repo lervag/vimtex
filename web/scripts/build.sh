@@ -33,7 +33,7 @@ mkdir -p "$WEB_DIR/content"
 {
   printf -- '---\ntitle: "VimTeX"\n---\n\n'
   perl -pe '
-    s{\]\((?!https?://|#|mailto:)([^)]+)\)}{](https://github.com/lervag/vimtex/blob/master/$1)}g;
+    s{\]\((?!https?://|#|mailto:)([^)]+)\)}{](https://github.com/NvimTeX/vimtex/blob/master/$1)}g;
     s{(!\[[^\]]*\]\()https://github\.com/([^/]+)/([^/]+)/blob/([^)]+)\)}{$1https://raw.githubusercontent.com/$2/$3/$4)}g;
     s{^(https?://\S+\.(?:mp4|webm|mov|m4v))\s*$}{<video controls preload="metadata" src="$1"></video>}g;
   ' "$REPO_ROOT/README.md"

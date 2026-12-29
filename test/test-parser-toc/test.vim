@@ -3,7 +3,7 @@ let &rtp = '../..,' . &rtp
 filetype plugin on
 
 " Windows allows filenames to include { and }
-" Issue: https://github.com/lervag/vimtex/issues/1543
+" Issue: https://github.com/NvimTeX/vimtex/issues/1543
 set isfname+={,}
 
 nnoremap q :qall!<cr>

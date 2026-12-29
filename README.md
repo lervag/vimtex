@@ -4,7 +4,7 @@ VimTeX is a modern [Vim](http://www.vim.org/) and [Neovim](https://neovim.io/)
 filetype and syntax plugin for LaTeX files.
 
 [![Gitter](https://badges.gitter.im/vimtex-chat/community.svg)](https://gitter.im/vimtex-chat/community?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
-![CI tests](https://github.com/lervag/vimtex/workflows/CI%20tests/badge.svg)
+![CI tests](https://github.com/NvimTeX/vimtex/workflows/CI%20tests/badge.svg)
 [![Donate](https://img.shields.io/badge/Donate-PayPal-green.svg)](https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=5N4MFVXN7U8NW)
 
 ## Table of contents
@@ -63,10 +63,10 @@ To use it, simply create a file like `~/.config/nvim/plugin/vimtex.lua` with:
 
 ```lua
 -- Note that v2.15 is NOT the most recent version!
-vim.pack.add { { src = "https://github.com/lervag/vimtex", version = "v2.15" } }
+vim.pack.add { { src = "https://github.com/NvimTeX/vimtex", version = "v2.15" } }
 
 -- To use the most recent version from git, you can do simply:
-vim.pack.add { "https://github.com/lervag/vimtex" }
+vim.pack.add { "https://github.com/NvimTeX/vimtex" }
 
 -- VimTeX configuration goes here, e.g.
 vim.g.vimtex_view_method = "zathura"
@@ -81,7 +81,7 @@ To install VimTeX with [lazy.nvim](https://github.com/folke/lazy.nvim), add a pl
 
 ```lua
 {
-  "lervag/vimtex",
+  "NvimTeX/vimtex",
   lazy = false,     -- we don't want to lazy load VimTeX
   -- tag = "v2.15", -- uncomment to pin to a specific release
   init = function()
@@ -97,8 +97,8 @@ If you use [vim-plug](https://github.com/junegunn/vim-plug), then add *one* of t
 The first will use the latest versions from the `master` branch, whereas the second will pin to a release tag.
 
 ```vim
-Plug 'lervag/vimtex'
-Plug 'lervag/vimtex', { 'tag': 'v2.15' }
+Plug 'NvimTeX/vimtex'
+Plug 'NvimTeX/vimtex', { 'tag': 'v2.15' }
 ```
 
 ### Other
@@ -117,7 +117,7 @@ They are typically well documented, and it should be straightforward to extrapol
 > - Please note that by default Vim puts custom `/start/` plugin directories at
 >   the end of the `&runtimepath`. This means the built in filetype plugin is
 >   loaded, which prevents VimTeX from loading. See
->   [#1413](https://github.com/lervag/vimtex/issues/1413) for two suggested
+>   [#1413](https://github.com/NvimTeX/vimtex/issues/1413) for two suggested
 >   solutions to this. To see which scripts are loaded and in which order, use
 >   `:scriptnames`.
 > - For more information on how to use the Vim native package solution, see
@@ -170,7 +170,7 @@ let maplocalleader = ","
 
 The following video shows how to use VimTeX's main features (credits:
 [@DustyTopology](https://github.com/DustyTopology) from
-[#1946](https://github.com/lervag/vimtex/issues/1946#issuecomment-846345095)).
+[#1946](https://github.com/NvimTeX/vimtex/issues/1946#issuecomment-846345095)).
 The example LaTeX file used in the video is available under
 [`test/example-quick-start/main.tex`](test/example-quick-start/main.tex) and it
 may be instructive to copy the file and play with it to learn some of these
@@ -211,9 +211,9 @@ feature is active on the right-hand side split. The example is made by
 @DustyTopology with the
 [vim-colors-xcode](https://github.com/arzg/vim-colors-xcode) colorscheme with
 some minor adjustments [described
-here](https://github.com/lervag/vimtex/issues/1946#issuecomment-843674951).
+here](https://github.com/NvimTeX/vimtex/issues/1946#issuecomment-843674951).
 
-![Syntax example](https://github.com/lervag/vimtex-media/blob/main/img/syntax.png)
+![Syntax example](https://github.com/NvimTeX/vimtex-media/blob/main/img/syntax.png)
 
 ### GIFs
 
@@ -282,7 +282,7 @@ by default and must be manually enabled.
     `dsc`/`dse`/`ds$`/`dsd`
   - Change the surrounding command, environment or delimiter with
     `csc`/`cse`/`cs$`/`csd`
-  - Toggle between complementary environments with `tse` (see [v2.16 release notes](https://github.com/lervag/vimtex/releases/tag/v2.16))
+  - Toggle between complementary environments with `tse` (see [v2.16 release notes](https://github.com/NvimTeX/vimtex/releases/tag/v2.16))
   - Toggle starred command or environment with `tsc`/`tss`
   - Toggle inline and displaymath with `ts$`
   - Toggle between e.g. `()` and `\left(\right)` with `tsd`

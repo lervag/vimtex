@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before reporting, please [search existing issues](https://github.com/lervag/vimtex/issues?q=is%3Aissue+is%3Aopen).
+        Before reporting, please [search existing issues](https://github.com/NvimTeX/vimtex/issues?q=is%3Aissue+is%3Aopen).
 
   - type: textarea
     attributes:

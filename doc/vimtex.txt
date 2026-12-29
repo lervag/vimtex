@@ -556,7 +556,7 @@ the spaces are ignored. The right-hand side must correspond to a key in the
 dictionaries. See also [0,1].
 
 [0]: https://tex.stackexchange.com/q/78101/34697
-[1]: https://github.com/lervag/vimtex/issues/713
+[1]: https://github.com/NvimTeX/vimtex/issues/713
 
 ------------------------------------------------------------------------------
 PACKAGE DETECTION                                    *vimtex-package-detection*
@@ -807,7 +807,7 @@ Filetype plugin for bib files ~
     listing contents, and so on. Has optional Vim integration.
     https://www.vim.org/scripts/script.php?script_id=1915
 
-  See also https://github.com/lervag/vimtex/issues/1293 for some related
+  See also https://github.com/NvimTeX/vimtex/issues/1293 for some related
   discussions.
 
 Language servers ~
@@ -838,7 +838,7 @@ Language servers ~
   [3]: https://github.com/neovim/nvim-lspconfig/blob/master/doc/server_configurations.md#texlab
   [4]: https://github.com/neoclide/coc.nvim
   [5]: https://github.com/fannheyward/coc-texlab
-  [6]: https://github.com/lervag/vimtex/issues/1371
+  [6]: https://github.com/NvimTeX/vimtex/issues/1371
   [7]: https://valentjn.github.io/ltex/index.html
 
 ==============================================================================
@@ -4343,7 +4343,7 @@ Note: that this feature is not the same as the snippet feature of |UltiSnips|
 or |neosnippet|. The imaps feature of VimTeX previously supported `automatic`
 snippets, but these have been removed after careful considerations and input
 from VimTeX users, please see VimTeX issue #295:
-https://github.com/lervag/vimtex/issues/295#issuecomment-164262446
+https://github.com/NvimTeX/vimtex/issues/295#issuecomment-164262446
 
 It has been decided that the best approach is to only provide basic mappings,
 and to let users manually create automatic snippets through the anonymous
@@ -5308,7 +5308,7 @@ syntax highlighting. The best resources to learn about this are:
        the colorscheme file directly"
        This is a good resource that describes how to properly customize
        the highlighting of syntax groups on top of a basic colorscheme.
-  iii) https://github.com/lervag/vimtex/wiki/Syntax
+  iii) https://github.com/NvimTeX/vimtex/wiki/Syntax
        This wiki page gives an example of how to customize and fine-tune
        syntax highlighting of TeX and BibTeX files.
   iv)  |usr_44|  "Your own syntax highlighted" (ADVANCED)
@@ -6558,7 +6558,7 @@ Note: If you want to use SumatraPDF with VimTeX from within WSL, please read
 Note: There is a known issue with VimTeX + SumatraPDF when you use `xelatex`,
       where the pdf file in SumatraPDF is not refreshed after compilation.
       A workaround was found and posted by @Whitebeard0 here:
-      https://github.com/lervag/vimtex/issues/1410#issuecomment-506143020
+      https://github.com/NvimTeX/vimtex/issues/1410#issuecomment-506143020
 
                                                          *vimtex-view-texshop*
 TeXShop ~
@@ -6655,7 +6655,7 @@ Note: The interpolation variables for Zathura configuration of inverse search
 
 Note: Recent versions of Zathura no longer ensures synctex support. This has
       resulted in synctex support being dropped on some platforms, e.g. on
-      OpenSUSE, cf. https://github.com/lervag/vimtex/issues/384. A workaround
+      OpenSUSE, cf. https://github.com/NvimTeX/vimtex/issues/384. A workaround
       is to build Zathura from source manually.
 
 Note: Viewer handling uses window title matching. If there exists another pdf
@@ -6960,7 +6960,7 @@ that may be useful for debugging purposes.
 See also the supplementary high-level code documentation [0] for more detailed
 information about the VimTeX code.
 
-[0]: https://github.com/lervag/vimtex/blob/master/DOCUMENTATION.md
+[0]: https://github.com/NvimTeX/vimtex/blob/master/DOCUMENTATION.md
 
 ------------------------------------------------------------------------------
 API REFERENCE                                                 *vimtex-code-api*
@@ -7131,8 +7131,8 @@ A: Yes. But there are some "gotchas":
 
    [0]: https://strawberryperl.com/
    [1]: https://www.rapidee.com/en/path-variable
-   [2]: https://github.com/lervag/vimtex/issues/1507
-   [3]: https://github.com/lervag/vimtex/issues/2671
+   [2]: https://github.com/NvimTeX/vimtex/issues/1507
+   [3]: https://github.com/NvimTeX/vimtex/issues/2671
 
 ------------------------------------------------------------------------------
                                                             *vimtex-faq-neovim*
@@ -7200,7 +7200,7 @@ A: This is not a feature provided by VimTeX itself, but vim has very good
    for automatically generating and updating tag files.
 
    [0]: http://stackoverflow.com/q/8119405/51634
-   [1]: https://github.com/lervag/vimtex/issues/348
+   [1]: https://github.com/NvimTeX/vimtex/issues/348
    [2]: https://github.com/ludovicchabant/vim-gutentags
 
 ------------------------------------------------------------------------------
@@ -7305,7 +7305,7 @@ A: For the moment, rudimentarily, as follows: To set up the viewer, install
    [2]: https://chocolatey.org/packages/sumatrapdf
    [3]: https://www.rapidee.com/en/about
    [4]: https://devblogs.microsoft.com/commandline/whats-new-for-wsl-in-windows-10-version-1903/
-   [5]: https://github.com/lervag/vimtex/issues/1380
+   [5]: https://github.com/NvimTeX/vimtex/issues/1380
    [6]: https://vxlabs.com/2019/12/06/wsl2-io-measurements/
    [7]: https://yihui.org/tinytex/
    [8]: https://tex.stackexchange.com/questions/397174/minimal-texlive-installation
@@ -7342,7 +7342,7 @@ A: SumatraPDF expects all path arguments to be in the regular Windows format,
      let g:vimtex_view_general_options
            \ = '-reuse-instance -forward-search @tex @line @pdf'
 <
-   [0]: https://github.com/lervag/vimtex/issues/2566#issuecomment-1322886643
+   [0]: https://github.com/NvimTeX/vimtex/issues/2566#issuecomment-1322886643
 
 ------------------------------------------------------------------------------
                                                      *vimtex-faq-zathura-macos*
@@ -7402,11 +7402,11 @@ A: Yes, it works. It is recommended to use the `'zathura_simple'` variant.
          work, then first uninstall and unlink them and try to follow the
          above steps from step 1.
 
-   [0]: https://github.com/lervag/vimtex/issues/1737#issuecomment-759953886
+   [0]: https://github.com/NvimTeX/vimtex/issues/1737#issuecomment-759953886
    [1]: https://brew.sh
-   [2]: https://github.com/lervag/vimtex/issues/2391#issuecomment-1127678531
+   [2]: https://github.com/NvimTeX/vimtex/issues/2391#issuecomment-1127678531
    [3]: https://github.com/zegervdv/homebrew-zathura/issues/99
-   [4]: https://github.com/lervag/vimtex/issues/2889#issuecomment-1974827512
+   [4]: https://github.com/NvimTeX/vimtex/issues/2889#issuecomment-1974827512
 
 ------------------------------------------------------------------------------
                                                *vimtex-faq-zathura-windows-wsl*
@@ -7614,7 +7614,7 @@ Here are some pitfalls that one may experience if one of these assumptions are
 broken:
 
 - Completion may not work properly for exotic file encodings, such as for
-  UTF-16LE (see https://github.com/lervag/vimtex/issues/615)
+  UTF-16LE (see https://github.com/NvimTeX/vimtex/issues/615)
 
 With different operating systems and different plugin configurations, there
 are a few things that must be considered for system interoperability. A number
@@ -7663,7 +7663,7 @@ in the vimrc file. One of these has been reported to be `:behave mswin` (see
 1. Add `:behave xterm` to your vimrc file.
 2. Add `:set selection=inclusive` to your vimrc file.
 
-See also: https://github.com/lervag/vimtex/issues/408
+See also: https://github.com/NvimTeX/vimtex/issues/408
 
 Problem: Typing <Tab> or <C-n> causes Vim to hang before making a completion ~
 
@@ -7684,7 +7684,7 @@ CREDITS                                                        *vimtex-credits*
 
 VimTeX is developed by Karl Yngve Lervåg <karl.yngve@gmail.com>, and is
 distributed under the MIT license.  The project is available as a Git
-repository: https://github.com/lervag/vimtex.
+repository: https://github.com/NvimTeX/vimtex.
 
 VimTeX was developed from scratch, but much of the code has been based on
 LaTeX-Box: https://github.com/LaTeX-Box-Team/LaTeX-Box.  LaTeX-suite was also

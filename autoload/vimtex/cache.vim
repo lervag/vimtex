@@ -319,7 +319,7 @@ function! s:local_name(name) abort " {{{1
 
   " We can't save cache files with too long names. This is not a rigorous fix,
   " but I think it should handle most relevant cases well enough.
-  " See: https://github.com/lervag/vimtex/issues/3001
+  " See: https://github.com/NvimTeX/vimtex/issues/3001
   if strlen(l:filename) > 200
     let l:filename = '%...' .. strpart(l:filename, strlen(l:filename) - 200)
   endif
