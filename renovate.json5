@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["config:recommended", ":disableDependencyDashboard"],
 
-  schedule: ["before 9pm on friday"],
+  // Before 9pm on the first Friday of each month
+  schedule: ["* 0-20 1-7 * 5"],
   rangeStrategy: "pin",
   minimumReleaseAge: "14 days",
 
